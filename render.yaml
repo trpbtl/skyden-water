@@ -1,0 +1,35 @@
+# Render blueprint: New + > Blueprint, pick this repo. Fill in the "sync: false"
+# values in the Render dashboard (they are secrets and are not stored in git).
+services:
+  - type: web
+    name: skyden-water
+    runtime: docker
+    plan: free
+    healthCheckPath: /index.php
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false          # e.g. https://skyden-water.onrender.com
+      - key: DB_HOST
+        sync: false          # from Aiven: Host
+      - key: DB_PORT
+        sync: false          # from Aiven: Port
+      - key: DB_NAME
+        value: defaultdb
+      - key: DB_USER
+        sync: false          # avnadmin
+      - key: DB_PASS
+        sync: false
+      - key: DB_SSL_CA_CONTENT
+        sync: false          # paste Aiven's CA certificate (ca.pem) text
+      - key: ADMIN_EMAIL
+        value: admin@skyden.com
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_MODE
+        value: "1"           # shows the test logins on the login page; set to 0 for the real store
+      - key: PAYSTACK_SECRET_KEY
+        sync: false          # sk_test_... while testing

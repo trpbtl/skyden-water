@@ -1,0 +1,20 @@
+{
+  "name": "Skyden water packs",
+  "short_name": "Skyden",
+  "description": "Order bottled water packs for your shop, with pickup or delivery from our three shops.",
+  "start_url": "/index.php?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f6f3",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "/assets/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/assets/img/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Shop water packs", "url": "/shop.php" },
+    { "name": "My orders", "url": "/account.php" },
+    { "name": "Owner dashboard", "url": "/admin/index.php" }
+  ]
+}

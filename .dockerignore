@@ -1,0 +1,6 @@
+.git
+.claude
+_old_static_version
+config.local.php
+*.md
+docs

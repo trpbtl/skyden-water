@@ -1,0 +1,29 @@
+# ---------------------------------------------------------------
+# Apache rules for the public folder (the only folder on the web).
+# ---------------------------------------------------------------
+
+# No folder listings: visiting /assets/ shows "Forbidden", not a file list.
+Options -Indexes
+
+DirectoryIndex index.php
+
+# Block hidden files (.env, .git, .htaccess) and backup/config files.
+<FilesMatch "^\.|\.(bak|sql|ini|log|sh|md|lock|dist|env)$">
+    Require all denied
+</FilesMatch>
+
+# Friendly error pages instead of Apache's default ones.
+ErrorDocument 403 /404.php
+ErrorDocument 404 /404.php
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always unset X-Powered-By
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+</IfModule>

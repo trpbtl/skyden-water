@@ -1,0 +1,5 @@
+config.local.php
+.env
+*.pem
+.claude/
+_old_static_version/
