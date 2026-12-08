@@ -5,6 +5,7 @@ services:
     name: skyden-water
     runtime: docker
     plan: free
+    region: frankfurt
     healthCheckPath: /index.php
     envVars:
       - key: APP_ENV
@@ -13,18 +14,21 @@ services:
         generateValue: true
       - key: APP_URL
         sync: false          # e.g. https://skyden-water.onrender.com
+      # Database: TiDB Cloud Starter (free, MySQL compatible).
+      # For Aiven instead: DB_NAME=defaultdb, Aiven's host/port/user, and replace
+      # DB_SSL_CA with DB_SSL_CA_CONTENT = the text of Aiven's ca.pem.
       - key: DB_HOST
-        sync: false          # from Aiven: Host
+        value: gateway01.eu-central-1.prod.aws.tidbcloud.com
       - key: DB_PORT
-        sync: false          # from Aiven: Port
+        value: "4000"
       - key: DB_NAME
-        value: defaultdb
+        value: test
       - key: DB_USER
-        sync: false          # avnadmin
+        sync: false          # from TiDB Connect, looks like xxxx.root
       - key: DB_PASS
-        sync: false
-      - key: DB_SSL_CA_CONTENT
-        sync: false          # paste Aiven's CA certificate (ca.pem) text
+        sync: false          # from TiDB Connect > Generate Password
+      - key: DB_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
       - key: ADMIN_EMAIL
         value: admin@skyden.com
       - key: ADMIN_PASSWORD
