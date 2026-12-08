@@ -27,7 +27,7 @@ RUN echo 'ServerTokens Prod' >> /etc/apache2/conf-available/security.conf \
 
 WORKDIR /var/www/app
 COPY . /var/www/app
-RUN rm -f config.local.php && chown -R www-data:www-data /var/www/app && chmod +x docker/start.sh
+RUN rm -f config.local.php && chown -R www-data:www-data /var/www/app && sed -i 's/\r$//' docker/start.sh && chmod +x docker/start.sh
 
 # Render tells the app which port to use through $PORT.
 ENV PORT=10000
