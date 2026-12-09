@@ -7,7 +7,8 @@
 require dirname(__DIR__) . '/src/bootstrap.php';
 
 $popular = array_slice(Catalog::search(['q' => '', 'brand' => null, 'size' => null, 'min' => null, 'max' => null, 'in_stock' => true, 'sort' => 'popular']), 0, 4);
-// Brand cards fanned out under the hero (one photo per brand). Sky, the owner's own brand, sits in the middle.
+// Brand cards fanned out under the hero. Each shows the brand's bottle (public/assets/img/bottles/<brand>.webp),
+// or its product photo if there is no bottle picture. Sky, the owner's own brand, sits in the middle.
 $fan = Database::all('SELECT b.id, b.name, b.color,
         (SELECT p.image_id FROM products p WHERE p.brand_id = b.id AND p.is_archived = 0 AND p.image_id IS NOT NULL ORDER BY p.id LIMIT 1) AS image_id
         FROM brands b ORDER BY b.id LIMIT 7');
@@ -16,6 +17,12 @@ if ($skyAt !== false) {
     $sky = array_splice($fan, $skyAt, 1);
     array_splice($fan, intdiv(count($fan) + 1, 2), 0, $sky);
 }
+foreach ($fan as &$card) {
+    $bottle = '/assets/img/bottles/' . strtolower(preg_replace('/[^a-z]/i', '', $card['name'])) . '.webp';
+    $card['picture'] = is_file(APP_ROOT . '/public' . $bottle) ? asset($bottle)
+        : ($card['image_id'] ? image_url((int) $card['image_id']) : null);
+}
+unset($card);
 $storeName = Settings::get('store_name');
 
 // One pack per brand for the 3D scene, the one closest to a 12-bottle pack (it reads best in 3D).
@@ -69,8 +76,8 @@ ob_start(); ?>
     <?php foreach ($fan as $i => $card): $pos = $i - intdiv(count($fan), 2); ?>
       <a class="fan-card fan-<?= $pos < 0 ? 'n' . -$pos : 'p' . $pos ?>" href="<?= h(url('/shop.php', ['brand' => $card['id']])) ?>" data-color="<?= h($card['color']) ?>">
         <span class="fan-num">0<?= $i + 1 ?></span>
-        <?php if ($card['image_id']): ?>
-          <img src="<?= h(image_url((int) $card['image_id'])) ?>" alt="" loading="lazy">
+        <?php if ($card['picture']): ?>
+          <img src="<?= h($card['picture']) ?>" alt="" loading="lazy">
         <?php else: ?>
           <?= pack_svg($card['name'], $card['color'], '') ?>
         <?php endif; ?>
