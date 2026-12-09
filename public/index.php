@@ -70,7 +70,7 @@ ob_start(); ?>
       <a class="fan-card fan-<?= $pos < 0 ? 'n' . -$pos : 'p' . $pos ?>" href="<?= h(url('/shop.php', ['brand' => $card['id']])) ?>" data-color="<?= h($card['color']) ?>">
         <span class="fan-num">0<?= $i + 1 ?></span>
         <?php if ($card['image_id']): ?>
-          <img src="<?= h(url('/image.php', ['id' => $card['image_id']])) ?>" alt="" loading="lazy">
+          <img src="<?= h(image_url((int) $card['image_id'])) ?>" alt="" loading="lazy">
         <?php else: ?>
           <?= pack_svg($card['name'], $card['color'], '') ?>
         <?php endif; ?>

@@ -56,7 +56,7 @@ echo "Sample shops, brands, products and stock added.\n";
 
 // Product photos (official brand bottle shots, see sql/images/SOURCES.md).
 // Stored in the database like owner uploads, so they survive Render redeploys.
-$photos = ['verna.webp' => 'Verna', 'awake.webp' => 'Awake', 'voltic.webp' => 'Voltic', 'belaqua.webp' => 'Bel Aqua', 'sky.webp' => 'Sky'];
+$photos = require __DIR__ . '/photos.php';
 $addImage = $pdo->prepare('INSERT INTO images (mime, data) VALUES ("image/webp", ?)');
 $linkImage = $pdo->prepare('UPDATE products p JOIN brands b ON b.id = p.brand_id SET p.image_id = ? WHERE b.name = ?');
 foreach ($photos as $file => $brand) {
@@ -66,6 +66,7 @@ foreach ($photos as $file => $brand) {
         $linkImage->execute([(int) $pdo->lastInsertId(), $brand]);
     }
 }
+$pdo->prepare('INSERT INTO settings (k, v) VALUES ("photos_version", ?) ON DUPLICATE KEY UPDATE v = VALUES(v)')->execute([(string) PHOTOS_VERSION]);
 echo "Product photos added.
 ";
 

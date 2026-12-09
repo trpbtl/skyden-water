@@ -317,3 +317,10 @@ function asset(string $path): string
     $file = APP_ROOT . '/public' . $path;
     return url($path) . (is_file($file) ? '?v=' . filemtime($file) : '');
 }
+
+/** Link to a stored product photo. The version makes browsers fetch photos again after bin/sync_photos.php updates them. */
+function image_url(int $id): string
+{
+    $version = Settings::get('photos_version');
+    return url('/image.php', $version !== '' ? ['id' => $id, 'v' => $version] : ['id' => $id]);
+}

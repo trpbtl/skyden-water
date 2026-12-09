@@ -123,7 +123,7 @@ final class Catalog
     public static function pictureHtml(array $row, string $label = ''): string
     {
         if (!empty($row['image_id'])) {
-            return '<img src="' . h(url('/image.php', ['id' => $row['image_id']])) . '" alt="' . h(($row['product_name'] ?? $row['name'] ?? '') . ' ' . $label) . '" loading="lazy">';
+            return '<img src="' . h(image_url((int) $row['image_id'])) . '" alt="' . h(($row['product_name'] ?? $row['name'] ?? '') . ' ' . $label) . '" loading="lazy">';
         }
         return pack_svg($row['brand_name'] ?? 'Water', $row['color'] ?? '#0e7490', $label);
     }

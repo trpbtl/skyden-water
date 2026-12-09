@@ -378,6 +378,6 @@
     if (!entries[0].isIntersecting) return;
     setTimeout(function () { fan.classList.remove('is-closed'); }, 150);
     seen.disconnect();
-  }, { threshold: 0.35 });
+  }, { threshold: 0.2 });
   seen.observe(fan);
 })();

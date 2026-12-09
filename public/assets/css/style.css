@@ -783,7 +783,7 @@ img { -webkit-user-drag: none; }
 .fan-card:hover, .fan-card:focus-visible { --lift: .1; --s: 1.04; z-index: 10; box-shadow: 0 28px 50px -20px rgb(0 0 0 / .6); transition-duration: .45s; }
 .fan-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .fan-card img, .fan-card svg {
-  position: absolute; inset: 18% -30% auto; width: 160%; height: 52%; object-fit: contain; z-index: -1;
+  position: absolute; top: 2%; left: -38%; width: 176%; max-width: none; height: 88%; object-fit: contain; object-position: 50% 50%; z-index: -1;
   filter: drop-shadow(0 12px 14px rgb(0 0 0 / .35));
 }
 .fan-num { font-weight: 700; font-size: calc(var(--w) * .07); letter-spacing: .1em; opacity: .85; }

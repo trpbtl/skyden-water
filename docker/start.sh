@@ -4,4 +4,5 @@
 set -e
 sed -i "s/^Listen .*/Listen ${PORT}/" /etc/apache2/ports.conf
 php /var/www/app/bin/install.php --if-empty || echo "Database install skipped (check DB_* settings)."
+php /var/www/app/bin/sync_photos.php || echo "Photo update skipped."
 exec apache2-foreground
