@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $newImage = $imageId ?? (!empty($_POST['remove_photo']) ? null : $product['image_id']);
             Database::run('UPDATE products SET brand_id = ?, name = ?, description = ?, image_id = ? WHERE id = ?', [$c['brand_id'], $c['name'], $c['description'], $newImage, $product['id']]);
             if ($product['image_id'] && $newImage !== $product['image_id']) {
-                Database::run('DELETE FROM images WHERE id = ?', [$product['image_id']]);
+                ImageUpload::deleteIfUnused((int) $product['image_id']);
             }
             flash('success', 'Product saved.');
             break;
@@ -70,9 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             Database::transaction(function () use ($product) {
                 Database::run('DELETE FROM products WHERE id = ?', [$product['id']]);   // pack sizes and cart lines go with it (ON DELETE CASCADE)
-                if ($product['image_id']) {
-                    Database::run('DELETE FROM images WHERE id = ?', [$product['image_id']]);
-                }
+                ImageUpload::deleteIfUnused($product['image_id'] ? (int) $product['image_id'] : null);
             });
             flash('success', "\"{$product['name']}\" and its pack sizes were deleted.");
             redirect('/admin/products.php');

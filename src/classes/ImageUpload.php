@@ -37,4 +37,16 @@ final class ImageUpload
         Database::run('INSERT INTO images (mime, data) VALUES (?, ?)', [$mime, file_get_contents($file['tmp_name'])]);
         return [(int) Database::pdo()->lastInsertId(), null];
     }
+
+    /**
+     * Delete a stored photo only when no product uses it any more. Products of the same
+     * brand share the brand photo, so replacing one product's photo must not take it
+     * away from the others.
+     */
+    public static function deleteIfUnused(?int $imageId): void
+    {
+        if ($imageId !== null && !Database::value('SELECT 1 FROM products WHERE image_id = ? LIMIT 1', [$imageId])) {
+            Database::run('DELETE FROM images WHERE id = ?', [$imageId]);
+        }
+    }
 }
