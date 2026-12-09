@@ -203,11 +203,6 @@ p { margin: 0 0 .75rem; }
 .hero.gl-on .hero-fallback { display: none; }
 .hero-hint { position: absolute; right: 1.25rem; bottom: 1rem; font-size: .8rem; color: var(--muted); margin: 0; }
 
-.marquee { border-block: 2px solid var(--text); overflow: hidden; white-space: nowrap; padding-block: .8rem; }
-.marquee-track { display: inline-flex; gap: 2.5rem; animation: marquee 30s linear infinite; font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 2vw, 2.8rem); text-transform: uppercase; }
-.marquee-track a { text-decoration: none; }
-.marquee-track span[aria-hidden] { color: var(--accent); }
-@keyframes marquee { to { transform: translateX(-50%); } }
 
 .big-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 1.5rem; border-top: 2px solid var(--text); }
 .big-steps li { padding: 1.5rem 0; border-bottom: 1px solid var(--border); }
@@ -483,7 +478,6 @@ details.card[open] > summary { margin-bottom: 1rem; }
   background: radial-gradient(70% 90% at 70% 100%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 70%),
               linear-gradient(180deg, transparent, var(--accent-soft)); }
 .btn:not(.btn-ghost):hover { background: var(--accent); border-color: var(--accent); color: #fff; }
-.marquee { border-color: var(--accent); }
 
 /* =====================================================================
    Owner dashboard charts
@@ -753,3 +747,60 @@ img { -webkit-user-drag: none; }
   .header-actions .inline-form { display: none; }   /* phones: Log out lives on the My orders page */
   .account-logout { display: inline-flex; }
 }
+
+/* ---------- Brand cards fanned out like a hand of cards (home page) ---------- */
+.fan-section { padding-block: 3rem 1rem; overflow: clip; }
+.fan-head { text-align: center; }
+.fan-head h2 { font-size: clamp(2.2rem, 1.4rem + 3.5vw, 4.4rem); margin: 0; }
+.fan {
+  --w: clamp(104px, 24vw, 236px);
+  position: relative; height: calc(var(--w) * 1.75 + var(--w) * .5);
+  margin: 2rem auto 0; max-width: 1200px;
+}
+.fan-card {
+  --brand: var(--accent); --x: 0; --y: 0; --r: 0deg; --s: 1; --lift: 0;
+  position: absolute; top: 0; left: 50%; width: var(--w); aspect-ratio: 4 / 7; margin-left: calc(var(--w) / -2);
+  display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--w) * .09);
+  border-radius: calc(var(--w) * .17); overflow: hidden; isolation: isolate;
+  color: #fff; text-decoration: none;
+  background: radial-gradient(120% 70% at 50% 35%, color-mix(in srgb, var(--brand) 55%, #fff) 0%, var(--brand) 60%, color-mix(in srgb, var(--brand) 70%, #000) 100%);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / .55);
+  transform: translate(calc(var(--x) * var(--w)), calc((var(--y) - var(--lift)) * var(--w))) rotate(var(--r)) scale(var(--s));
+  transform-origin: 50% 100%;
+  transition: transform .9s cubic-bezier(.2, .85, .25, 1), box-shadow .3s;
+}
+.fan-n1 { --x: -.68; --y: .065; --r: -6.7deg; --s: .93; z-index: 3; }
+.fan-p1 { --x: .68;  --y: .065; --r: 6.7deg;  --s: .93; z-index: 3; }
+.fan-n2 { --x: -1.3; --y: .2;   --r: -14deg;  --s: .82; z-index: 2; }
+.fan-p2 { --x: 1.3;  --y: .2;   --r: 14deg;   --s: .82; z-index: 2; }
+.fan-n3 { --x: -1.8; --y: .36;  --r: -21deg;  --s: .72; z-index: 1; }
+.fan-p3 { --x: 1.8;  --y: .36;  --r: 21deg;   --s: .72; z-index: 1; }
+.fan-p0 { z-index: 5; }
+/* Before it scrolls into view the cards sit stacked; they fan out once (app.js adds/removes .is-closed). */
+.fan.is-closed .fan-card { --x: 0; --y: .12; --r: 0deg; --s: .9; }
+.fan.is-closed .fan-n1, .fan.is-closed .fan-p2 { --r: -3deg; }
+.fan.is-closed .fan-p1, .fan.is-closed .fan-n2 { --r: 3deg; }
+.fan-card:hover, .fan-card:focus-visible { --lift: .1; --s: 1.04; z-index: 10; box-shadow: 0 28px 50px -20px rgb(0 0 0 / .6); transition-duration: .45s; }
+.fan-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.fan-card img, .fan-card svg {
+  position: absolute; inset: 18% -30% auto; width: 160%; height: 52%; object-fit: contain; z-index: -1;
+  filter: drop-shadow(0 12px 14px rgb(0 0 0 / .35));
+}
+.fan-num { font-weight: 700; font-size: calc(var(--w) * .07); letter-spacing: .1em; opacity: .85; }
+.fan-name { font-family: var(--font-display); text-transform: uppercase; line-height: .9; font-size: calc(var(--w) * .2); overflow-wrap: anywhere; }
+.fan-shop { position: absolute; left: 0; right: 0; bottom: 0; padding: .55rem; text-align: center; font-weight: 700; font-size: calc(var(--w) * .065);
+  background: rgb(0 0 0 / .35); transform: translateY(100%); transition: transform .3s; }
+.fan-card:hover .fan-shop, .fan-card:focus-visible .fan-shop { transform: none; }
+.fan-card:hover .fan-name, .fan-card:focus-visible .fan-name { transform: translateY(calc(var(--w) * -.1)); }
+.fan-name { transition: transform .3s; }
+.fan-card.is-photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: none; }
+.fan-card.is-photo::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 25%, transparent 55%, rgb(0 0 0 / .55)); }
+@media (max-width: 600px) {
+  .fan { --w: 27vw; margin-top: 1.25rem; }
+  .fan-n1 { --x: -.58; } .fan-p1 { --x: .58; }
+  .fan-n2 { --x: -1.08; } .fan-p2 { --x: 1.08; }
+  .fan-n3 { --x: -1.4; } .fan-p3 { --x: 1.4; }
+  .fan-shop { display: none; }
+  .fan-card:hover .fan-name, .fan-card:focus-visible .fan-name { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .fan-card, .fan-shop, .fan-name { transition: none; } }

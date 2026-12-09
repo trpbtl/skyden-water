@@ -351,3 +351,33 @@
     pass.focus();
   });
 })();
+
+/* Home page brand cards: paint each card in its brand colour, then fan them out
+   when they scroll into view. Without JavaScript they are already fanned out. */
+(function () {
+  var fan = document.getElementById('brand-fan');
+  if (!fan) return;
+  fan.querySelectorAll('[data-color]').forEach(function (card) {
+    if (/^#[0-9a-f]{6}$/i.test(card.dataset.color)) card.style.setProperty('--brand', card.dataset.color);
+    // A photo with its own background (not a cut-out bottle) fills the whole card instead.
+    var img = card.querySelector('img');
+    if (!img) return;
+    var check = function () {
+      try {
+        var c = document.createElement('canvas'); c.width = c.height = 1;
+        var g = c.getContext('2d'); g.drawImage(img, 0, 0, 1, 1, 0, 0, 1, 1);
+        if (g.getImageData(0, 0, 1, 1).data[3] > 250) card.classList.add('is-photo');
+      } catch (e) { /* leave it as a cut-out */ }
+    };
+    img.loading = 'eager';
+    if (img.complete && img.naturalWidth) check(); else img.addEventListener('load', check);
+  });
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  fan.classList.add('is-closed');
+  var seen = new IntersectionObserver(function (entries) {
+    if (!entries[0].isIntersecting) return;
+    setTimeout(function () { fan.classList.remove('is-closed'); }, 150);
+    seen.disconnect();
+  }, { threshold: 0.35 });
+  seen.observe(fan);
+})();
