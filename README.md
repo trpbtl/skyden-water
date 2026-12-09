@@ -113,7 +113,11 @@ Push this folder to a GitHub repository and add the lecturer as a collaborator
 ### 4. Paystack
 1. paystack.com → sign up → **Settings → API Keys & Webhooks**.
 2. Copy the **Test Secret Key** into Render as `PAYSTACK_SECRET_KEY`.
-3. In test mode, pay with Paystack's test Mobile Money number or test card shown on their checkout page.
+3. On the same Paystack page, set the **Test Webhook URL** to `https://<your-site>.onrender.com/paystack-webhook.php`.
+   Paystack then tells the store directly when a payment succeeds, so the order is marked paid even if the
+   customer closes the tab before being sent back. The message is checked against Paystack's signature, and
+   the store still asks Paystack's API for the result before marking anything paid.
+4. In test mode, pay with Paystack's test Mobile Money number or test card shown on their checkout page.
    No real money moves. Switch to the live key only when the owner's Paystack account is verified.
 
 ### Delivery, maps and prices

@@ -19,13 +19,11 @@ if ($order === null) {
 
 if ($order['payment_status'] !== 'paid') {
     try {
-        $result = Paystack::verify($reference);
-        $amountOk = abs($result['amount'] - (float) $order['total']) < 0.01 && $result['currency'] === 'GHS';
-        if ($result['paid'] && $amountOk) {
-            Database::run('UPDATE orders SET payment_status = "paid" WHERE id = ?', [$order['id']]);
+        $result = Paystack::settle($order);
+        if ($result['ok']) {
             flash('success', 'Payment received for order ' . $order['order_no'] . '. Thank you! We will confirm delivery on WhatsApp.');
         } else {
-            Database::run('UPDATE orders SET payment_status = "failed" WHERE id = ?', [$order['id']]);
+            Database::run('UPDATE orders SET payment_status = "failed" WHERE id = ? AND payment_status <> "paid"', [$order['id']]);
             flash('error', 'The payment did not go through (' . $result['message'] . '). Your order is saved: you can try again or pay on delivery.');
         }
     } catch (RuntimeException $e) {

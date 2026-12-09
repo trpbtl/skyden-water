@@ -5,6 +5,10 @@
  *  - initialize(): asks Paystack for a checkout page and returns its URL.
  *  - verify(): asks Paystack whether a payment really succeeded. The site
  *    never trusts the browser's word that a payment worked.
+ *  - settle(): checks an order's payment with Paystack and marks it paid.
+ *    Used by the page the customer returns to (pay-callback.php) and by
+ *    Paystack's own message to the store (paystack-webhook.php), so an order
+ *    is marked paid even if the customer closes the tab after paying.
  * Keys come from PAYSTACK_SECRET_KEY (use the sk_test_... key while testing).
  */
 
@@ -53,6 +57,28 @@ final class Paystack
             'currency' => $data['currency'] ?? '',
             'message'  => $data['gateway_response'] ?? ($response['message'] ?? 'No response'),
         ];
+    }
+
+    /**
+     * Ask Paystack about the order's payment and mark the order paid when it succeeded
+     * for the full amount in GHS. Returns the verify() result plus 'ok' (paid and amount right).
+     */
+    public static function settle(array $order): array
+    {
+        $result = self::verify((string) $order['paystack_ref']);
+        $result['ok'] = $result['paid'] && $result['currency'] === 'GHS'
+            && abs($result['amount'] - (float) $order['total']) < 0.01;
+        if ($result['ok']) {
+            Database::run('UPDATE orders SET payment_status = "paid" WHERE id = ? AND payment_status <> "paid"', [$order['id']]);
+        }
+        return $result;
+    }
+
+    /** True when a webhook body really comes from Paystack (signed with our secret key). */
+    public static function validSignature(string $body, string $signature): bool
+    {
+        return self::isConfigured() && $signature !== ''
+            && hash_equals(hash_hmac('sha512', $body, (string) env('PAYSTACK_SECRET_KEY')), $signature);
     }
 
     private static function request(string $method, string $path, ?array $body = null): array
