@@ -252,6 +252,7 @@ ob_start(); ?>
           <?= error_html('delivery_method') ?>
         </fieldset>
         <p class="hint">Bolt, Yango and Uber: we book the driver in the app and send you their name, number and trip link. The price includes a <?= h(money($s['ride_booking_fee'])) ?> booking fee.</p>
+        <p class="hint">Tricycle photo: <a href="https://commons.wikimedia.org/wiki/File:Motor_King.jpg" rel="noopener" target="_blank">Agyemangy, Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener" target="_blank">CC BY-SA 4.0</a> (cropped).</p>
 
         <div class="map-block" data-address-field>
           <div class="place-search" id="place-search">

@@ -22,7 +22,7 @@ final class Delivery
     public const OPTIONS = [
         'pickup'   => ['name' => 'Pick up',          'short' => 'Pickup',   'logo' => null,                          'app' => null,
                        'blurb' => 'Collect it from the shop. Free.'],
-        'tricycle' => ['name' => 'Our tricycle',     'short' => 'Tricycle', 'logo' => '/assets/img/couriers/tricycle.svg', 'app' => null,
+        'tricycle' => ['name' => 'Our tricycle',     'short' => 'Tricycle', 'logo' => '/assets/img/couriers/tricycle.webp', 'app' => null,
                        'blurb' => 'Our own riders. Best for big orders nearby; they help you offload.'],
         'bolt'     => ['name' => 'Bolt',             'short' => 'Bolt',     'logo' => '/assets/img/couriers/bolt.png',  'app' => 'https://bolt.eu/en-gh/',
                        'blurb' => 'We book a Bolt driver for you.'],

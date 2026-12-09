@@ -25,3 +25,9 @@ and centred on a 400×700 transparent canvas. sky.webp is the client's render.
 | awake.webp | https://awakewatergh.com/storage/2023/07/Awake-Bottle-500ml-Wet-Pet.png |
 | voltic.webp | https://volticghana.com/wp-content/uploads/2023/06/bottles-e1687354770512.png (the 500 ml bottle) |
 | belaqua.webp | https://belaqua.com.gh/wp-content/uploads/2022/04/belauqua-500ml-e1791458037656.png |
+
+## Delivery option photo (public/assets/img/couriers)
+
+| File | Original | Licence |
+|---|---|---|
+| tricycle.webp | https://commons.wikimedia.org/wiki/File:Motor_King.jpg by Agyemangy, cropped to 570×374 | CC BY-SA 4.0 (credited on the checkout page) |
