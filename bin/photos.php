@@ -5,4 +5,5 @@
  */
 const PHOTOS_VERSION = 3;
 
-return ['verna.webp' => 'Verna', 'awake.webp' => 'Awake', 'voltic.webp' => 'Voltic', 'belaqua.webp' => 'Bel Aqua', 'sky.webp' => 'Sky'];
+return ['verna.webp' => 'Verna', 'awake.webp' => 'Awake', 'voltic.webp' => 'Voltic', 'belaqua.webp' => 'Bel Aqua', 'sky.webp' => 'Sky',
+        'perla.webp' => 'Perla', 'slemfit.webp' => 'Slemfit'];

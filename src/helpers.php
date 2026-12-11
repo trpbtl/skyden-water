@@ -324,3 +324,19 @@ function image_url(int $id): string
     $version = Settings::get('photos_version');
     return url('/image.php', $version !== '' ? ['id' => $id, 'v' => $version] : ['id' => $id]);
 }
+
+/** The store logo: the dark-blue version on light pages and the white one in dark mode (CSS shows one). */
+function logo_html(int $height = 36): string
+{
+    $width = (int) round($height * 923 / 279);
+    $name = h(Settings::get('store_name'));
+    $img = fn (string $file, string $class) => '<img class="logo ' . $class . '" src="' . h(asset('/assets/img/' . $file)) . '" alt="' . $name . '" width="' . $width . '" height="' . $height . '">';
+    return $img('logo.webp', 'logo-on-light') . $img('logo-dark.webp', 'logo-on-dark');
+}
+
+/** A brand's single-bottle picture (public/assets/img/bottles/<brand>.webp), or null if there is none. */
+function brand_bottle_url(string $brand): ?string
+{
+    $path = '/assets/img/bottles/' . strtolower(preg_replace('/[^a-z]/i', '', $brand)) . '.webp';
+    return is_file(APP_ROOT . '/public' . $path) ? asset($path) : null;
+}

@@ -146,7 +146,23 @@ p { margin: 0 0 .75rem; }
 .header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; padding-block: .85rem; }
 .brand { display: inline-flex; align-items: center; gap: .5rem; color: var(--text); text-decoration: none; font-family: var(--font-display); font-size: 1.55rem; text-transform: uppercase; letter-spacing: .02em; line-height: 1; }
 .brand:hover { color: var(--text); }
-.brand img { width: 26px; height: 26px; }
+.brand .logo { display: block; width: auto; height: 34px; }
+.admin .brand .logo { height: 26px; }
+.logo-on-dark { display: none !important; }
+:root[data-theme="dark"] .logo-on-light { display: none !important; }
+:root[data-theme="dark"] .logo-on-dark { display: block !important; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .logo-on-light { display: none !important; }
+  :root[data-theme="auto"] .logo-on-dark { display: block !important; }
+}
+/* Brand row: every water brand, one tap away, right under the logo */
+.brand-row { border-top: 1px solid var(--border); }
+.brand-row-list { list-style: none; margin: 0 auto; display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; padding: .45rem 0; }
+.brand-row-list::-webkit-scrollbar { display: none; }
+.brand-row-list a { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; padding: .3rem .75rem; border: 1.5px solid var(--border); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.brand-row-list a:hover { border-color: var(--text); color: var(--text); }
+.brand-row-list a[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.brand-row-list img { width: 12px; height: 21px; object-fit: contain; }
 .main-nav { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; flex: 1; }
 .main-nav a, .account-link { color: var(--muted); text-decoration: none; font-weight: 600; padding: .2rem 0; }
 .main-nav a:hover, .main-nav a[aria-current="page"], .account-link[aria-current="page"], .account-link:hover { color: var(--text); }
@@ -159,7 +175,8 @@ p { margin: 0 0 .75rem; }
 
 .site-footer { border-top: 2px solid var(--text); margin-top: 4rem; padding-top: 2.5rem; padding-bottom: 1rem; }
 .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
-.footer-brand { font-family: var(--font-display); font-size: clamp(3rem, 2rem + 6vw, 7rem); text-transform: uppercase; line-height: .9; margin: 0 0 1rem; }
+.footer-brand { margin: 0 0 1.25rem; }
+.footer-brand .logo { width: min(100%, 520px); height: auto; }
 .footer-title { font-weight: 700; margin-bottom: .4rem; text-transform: uppercase; font-size: .8rem; letter-spacing: .08em; color: var(--muted); }
 
 /* ---------- Messages ---------- */
@@ -796,10 +813,10 @@ img { -webkit-user-drag: none; }
 .fan-card.is-photo img { inset: 0; width: 100%; height: 100%; object-fit: cover; filter: none; }
 .fan-card.is-photo::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(0 0 0 / .25), transparent 25%, transparent 55%, rgb(0 0 0 / .55)); }
 @media (max-width: 600px) {
-  .fan { --w: 27vw; margin-top: 1.25rem; }
-  .fan-n1 { --x: -.58; } .fan-p1 { --x: .58; }
-  .fan-n2 { --x: -1.08; } .fan-p2 { --x: 1.08; }
-  .fan-n3 { --x: -1.4; } .fan-p3 { --x: 1.4; }
+  .fan { --w: 25vw; margin-top: 1.25rem; }
+  .fan-n1 { --x: -.5; } .fan-p1 { --x: .5; }
+  .fan-n2 { --x: -.92; } .fan-p2 { --x: .92; }
+  .fan-n3 { --x: -1.26; } .fan-p3 { --x: 1.26; }
   .fan-shop { display: none; }
   .fan-card:hover .fan-name, .fan-card:focus-visible .fan-name { transform: none; }
 }

@@ -43,7 +43,7 @@ $parent = ['order.php' => 'orders.php', 'product-edit.php' => 'products.php'][$p
 <div class="admin-shell">
   <header class="admin-top">
     <a class="brand admin-top-brand" href="<?= h(url('/admin/index.php')) ?>">
-      <img src="<?= h(url('/assets/img/favicon.svg')) ?>" alt="" width="26" height="26"><span><?= h($storeName) ?></span>
+      <?= logo_html(26) ?>
     </a>
     <div class="admin-top-actions">
       <a class="icon-btn bell-btn" href="<?= h(url('/admin/alerts.php')) ?>" aria-label="Low-stock alerts<?= $unseenAlerts ? ', ' . $unseenAlerts . ' new' : '' ?>" title="Low-stock alerts">
@@ -77,7 +77,7 @@ $parent = ['order.php' => 'orders.php', 'product-edit.php' => 'products.php'][$p
 
   <aside class="admin-side">
     <a class="brand admin-side-brand" href="<?= h(url('/admin/index.php')) ?>">
-      <img src="<?= h(url('/assets/img/favicon.svg')) ?>" alt="" width="26" height="26"><span><?= h($storeName) ?></span>
+      <?= logo_html(26) ?>
     </a>
     <nav class="admin-nav" aria-label="Admin">
       <?php foreach ($links as $file => $label): ?>

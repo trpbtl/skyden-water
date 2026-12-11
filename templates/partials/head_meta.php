@@ -21,6 +21,6 @@
   <meta name="apple-mobile-web-app-title" content="<?= h(Settings::get('store_name')) ?>">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="<?= h(url('/manifest.json')) ?>">
-  <link rel="icon" href="<?= h(url('/assets/img/favicon.svg')) ?>" type="image/svg+xml">
+  <link rel="icon" href="<?= h(url('/assets/img/mark.png')) ?>" type="image/png" sizes="64x64">
   <link rel="icon" href="<?= h(url('/assets/img/icons/icon-192.png')) ?>" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="<?= h(url('/assets/img/icons/apple-touch-icon.png')) ?>">

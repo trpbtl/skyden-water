@@ -10,6 +10,8 @@ $cartCount = Cart::count();
 $theme = current_theme();
 $nextTheme = $theme === 'dark' ? 'light' : 'dark';
 $page = basename($_SERVER['SCRIPT_NAME'] ?? '');
+$headerBrands = array_filter(Catalog::brands(), fn ($b) => (int) $b['product_count'] > 0);
+$currentBrand = $page === 'shop.php' ? input_id($_GET, 'brand') : null;
 $navLink = fn (string $file, string $label) => '<a href="' . h(url('/' . $file)) . '"' . ($page === $file ? ' aria-current="page"' : '') . '>' . $label . '</a>';
 ?>
 <!DOCTYPE html>
@@ -32,10 +34,7 @@ $navLink = fn (string $file, string $label) => '<a href="' . h(url('/' . $file))
 
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="<?= h(url('/index.php')) ?>">
-      <img src="<?= h(url('/assets/img/favicon.svg')) ?>" alt="" width="28" height="28">
-      <span><?= h($storeName) ?></span>
-    </a>
+    <a class="brand" href="<?= h(url('/index.php')) ?>"><?= logo_html(34) ?></a>
 
     <nav class="main-nav" aria-label="Main">
       <?= $navLink('shop.php', 'Shop') ?>
@@ -65,6 +64,15 @@ $navLink = fn (string $file, string $label) => '<a href="' . h(url('/' . $file))
       <?php endif; ?>
     </div>
   </div>
+  <nav class="brand-row" aria-label="Water brands">
+    <ul class="container brand-row-list">
+      <li><a href="<?= h(url('/shop.php')) ?>"<?= $page === 'shop.php' && $currentBrand === null ? ' aria-current="page"' : '' ?>>All water</a></li>
+      <?php foreach ($headerBrands as $b): $bottle = brand_bottle_url($b['name']); ?>
+        <li><a href="<?= h(url('/shop.php', ['brand' => $b['id']])) ?>"<?= $currentBrand === (int) $b['id'] ? ' aria-current="page"' : '' ?>>
+          <?php if ($bottle): ?><img src="<?= h($bottle) ?>" alt="" width="12" height="21" loading="lazy"><?php endif; ?><?= h($b['name']) ?></a></li>
+      <?php endforeach; ?>
+    </ul>
+  </nav>
 </header>
 
 <?php require APP_ROOT . '/templates/partials/flash.php'; ?>
@@ -74,7 +82,7 @@ $navLink = fn (string $file, string $label) => '<a href="' . h(url('/' . $file))
 </main>
 
 <footer class="site-footer">
-  <p class="container footer-brand" aria-hidden="true"><?= h($storeName) ?></p>
+  <p class="container footer-brand" aria-hidden="true"><?= logo_html(96) ?></p>
   <div class="container footer-grid">
     <div>
       <p class="muted">Bottled water packs for shops, kiosks and events. Three shops, pickup or delivery by tricycle, Bolt, Yango or Uber.</p>

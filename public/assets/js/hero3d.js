@@ -22,6 +22,8 @@ const LOOKS = {
   awake:      { band: '#0e2434', ink: '#ffffff', paper: '#79d651', cap: '#69c743', tint: 0x55acf5, style: 'stripe', sub: 'PURIFIED DRINKING WATER' },
   'bel aqua': { band: '#2456c9', ink: '#ffffff', paper: '#9fd3ff', cap: '#16348f', tint: 0x5c94f2, style: 'wave', sub: 'MINERAL WATER' },
   sky:        { band: '#1fb6e0', ink: '#1aa6c9', paper: '#ffffff', cap: '#2fc0dc', tint: 0x55b8f2, style: 'cloud', sub: 'PREMIUM NATURAL MINERAL WATER' },
+  perla:      { band: '#1f2f7a', ink: '#ffffff', paper: '#ef6a1a', cap: '#f26b1d', tint: 0x6aa8f5, style: 'stripe', sub: 'MINERAL WATER' },
+  slemfit:    { band: '#1d3fae', ink: '#1d3fae', paper: '#ffffff', cap: '#e9eef5', tint: 0x7fb6f5, style: 'wave', sub: 'PURIFIED WATER' },
 };
 const lookFor = (p) => LOOKS[p.name.toLowerCase()] || { band: p.color, ink: '#ffffff', paper: '#ffffff', cap: p.color, tint: 0x5fa8ff, style: 'plain', sub: 'DRINKING WATER' };
 

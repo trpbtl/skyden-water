@@ -67,6 +67,8 @@ foreach ($photos as $file => $brand) {
     }
 }
 $pdo->prepare('INSERT INTO settings (k, v) VALUES ("photos_version", ?) ON DUPLICATE KEY UPDATE v = VALUES(v)')->execute([(string) PHOTOS_VERSION]);
+require __DIR__ . '/new_brands.php';   // the seed already has these brands
+$pdo->prepare('INSERT INTO settings (k, v) VALUES ("catalog_version", ?) ON DUPLICATE KEY UPDATE v = VALUES(v)')->execute([(string) CATALOG_VERSION]);
 echo "Product photos added.
 ";
 

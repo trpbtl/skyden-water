@@ -18,9 +18,8 @@ if ($skyAt !== false) {
     array_splice($fan, intdiv(count($fan) + 1, 2), 0, $sky);
 }
 foreach ($fan as &$card) {
-    $bottle = '/assets/img/bottles/' . strtolower(preg_replace('/[^a-z]/i', '', $card['name'])) . '.webp';
-    $card['picture'] = is_file(APP_ROOT . '/public' . $bottle) ? asset($bottle)
-        : ($card['image_id'] ? image_url((int) $card['image_id']) : null);
+    $card['picture'] = brand_bottle_url($card['name'])
+        ?? ($card['image_id'] ? image_url((int) $card['image_id']) : null);
 }
 unset($card);
 $storeName = Settings::get('store_name');
