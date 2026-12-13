@@ -1,7 +1,7 @@
 <?php
 /** Store settings the owner can change without a developer. */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('settings');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::check();

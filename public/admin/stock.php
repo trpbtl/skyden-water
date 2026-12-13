@@ -8,7 +8,7 @@
  * so order history stays correct.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('stock');
 
 $variantOptions = Inventory::variantOptions();
 $shops = Catalog::shops(false);

@@ -8,7 +8,7 @@ require dirname(__DIR__) . '/src/bootstrap.php';
 
 $return = safe_return_path($_GET['return'] ?? $_POST['return'] ?? null, '/shop.php');
 if (Auth::check()) {
-    redirect(Auth::isAdmin() ? '/admin/index.php' : $return);
+    redirect(Auth::adminHome() ?? $return);
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $user = Auth::user();
     flash('success', 'Welcome back, ' . explode(' ', $user['full_name'])[0] . '!');
-    redirect($user['role'] === 'admin' && $return === '/shop.php' ? '/admin/index.php' : $return);
+    redirect(($home = Auth::adminHome()) && $return === '/shop.php' ? $home : $return);
 }
 
 $prefill = $_SESSION['last_registered_email'] ?? '';
@@ -62,6 +62,7 @@ ob_start(); ?>
     <?php if (Cart::count() > 0): ?>
       <p class="notice">You have <?= Cart::count() ?> packs in your cart. They'll still be there after you log in.</p>
     <?php endif; ?>
+    <?php require APP_ROOT . '/templates/partials/google_button.php'; ?>
     <form action="<?= h(url('/login.php')) ?>" method="post" data-validate>
       <?= csrf_field() ?>
       <input type="hidden" name="return" value="<?= h($return) ?>">

@@ -8,7 +8,7 @@
  *  - "I'm busy" switch that tells customers when she'll confirm orders.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('overview');
 
 // --- Busy mode form ------------------------------------------------------
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

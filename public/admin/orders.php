@@ -1,7 +1,7 @@
 <?php
 /** All orders with filters: status, shop, date range and a search box (order no, name, phone). */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('orders');
 
 $shops = Catalog::shops(false);
 $notices = [];

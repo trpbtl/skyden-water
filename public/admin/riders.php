@@ -6,7 +6,7 @@
  * orders keep working: their rider is set to empty (ON DELETE SET NULL).
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('delivery');
 
 $vehicles = ['tricycle' => 'Tricycle', 'motorbike' => 'Motorbike', 'car' => 'Car'];
 

@@ -46,6 +46,7 @@ ob_start(); ?>
   <div class="card auth-card">
     <h1>Create your account</h1>
     <p class="muted">For shop owners and retailers buying water packs.</p>
+    <?php require APP_ROOT . '/templates/partials/google_button.php'; ?>
     <form action="<?= h(url('/register.php')) ?>" method="post" data-validate>
       <?= csrf_field() ?>
       <input type="hidden" name="return" value="<?= h($return) ?>">

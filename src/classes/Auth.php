@@ -16,13 +16,33 @@ final class Auth
     private const MAX_ATTEMPTS_PER_IP = 20;
     private const WINDOW_MINUTES = 15;
 
+    /**
+     * What a staff member can be allowed to do. The owner (role "admin") can do everything,
+     * and only the owner can open Team & access. Each admin page asks for one of these keys.
+     */
+    public const PERMISSIONS = [
+        'overview' => ['Sales overview', 'Revenue, orders and charts on the Overview page'],
+        'orders'   => ['Orders', 'See and update orders, assign riders, take phone orders'],
+        'stock'    => ['Stock', 'Receive stock, write off batches, low-stock alerts'],
+        'catalog'  => ['Products and brands', 'Add and edit products, pack sizes, prices and photos'],
+        'delivery' => ['Shops and riders', 'Shop details and map positions, tricycle riders'],
+        'settings' => ['Settings', 'Store name, delivery prices, WhatsApp numbers, busy switch'],
+    ];
+
+    /** Admin pages in menu order, with the permission each one needs (null = owner only). */
+    public const ADMIN_PAGES = [
+        'index.php' => 'overview', 'orders.php' => 'orders', 'alerts.php' => 'stock', 'new-order.php' => 'orders',
+        'stock.php' => 'stock', 'products.php' => 'catalog', 'brands.php' => 'catalog', 'shops.php' => 'delivery',
+        'riders.php' => 'delivery', 'settings.php' => 'settings', 'team.php' => null,
+    ];
+
     private static ?array $user = null;
 
     /** The signed-in user row, or null. */
     public static function user(): ?array
     {
         if (self::$user === null && isset($_SESSION['user_id'])) {
-            self::$user = Database::one('SELECT id, full_name, business_name, email, phone, role FROM users WHERE id = ?', [$_SESSION['user_id']]);
+            self::$user = Database::one('SELECT id, full_name, business_name, email, phone, role, permissions, google_sub FROM users WHERE id = ?', [$_SESSION['user_id']]);
             if (self::$user === null) {
                 unset($_SESSION['user_id']);   // account was removed
             }
@@ -38,6 +58,42 @@ final class Auth
     public static function isAdmin(): bool
     {
         return (self::user()['role'] ?? '') === 'admin';
+    }
+
+    /** Owner or staff: may open the admin area at all. */
+    public static function isTeam(): bool
+    {
+        return in_array(self::user()['role'] ?? '', ['admin', 'staff'], true);
+    }
+
+    /** The permission keys a staff member has (owners have them all). */
+    public static function permissions(?array $user = null): array
+    {
+        $user ??= self::user();
+        if (($user['role'] ?? '') === 'admin') {
+            return array_keys(self::PERMISSIONS);
+        }
+        if (($user['role'] ?? '') !== 'staff') {
+            return [];
+        }
+        return array_values(array_intersect(array_keys(self::PERMISSIONS), explode(',', (string) $user['permissions'])));
+    }
+
+    /** May the signed-in person do this? A null permission means owner only. */
+    public static function can(?string $permission): bool
+    {
+        return $permission === null ? self::isAdmin() : in_array($permission, self::permissions(), true);
+    }
+
+    /** First admin page this person may open (where team members land after logging in). */
+    public static function adminHome(): ?string
+    {
+        foreach (self::ADMIN_PAGES as $page => $perm) {
+            if (self::can($perm)) {
+                return '/admin/' . $page;
+            }
+        }
+        return null;
     }
 
     public static function emailExists(string $email): bool
@@ -81,12 +137,30 @@ final class Auth
             Database::run('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $user['id']]);
         }
         Database::run('DELETE FROM login_attempts WHERE email = ?', [$email]);
-
-        session_regenerate_id(true);
-        $_SESSION['user_id'] = (int) $user['id'];
-        self::$user = null;
-        Cart::mergeGuestCart((int) $user['id']);
+        self::loginAs((int) $user['id']);
         return true;
+    }
+
+    /**
+     * Start a signed-in session for this account (after a correct password, or after Google
+     * confirmed who the person is). The session id is replaced, which stops session fixation.
+     */
+    public static function loginAs(int $userId): void
+    {
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = $userId;
+        self::$user = null;
+        Cart::mergeGuestCart($userId);
+    }
+
+    /** Create a customer account for someone who continued with Google (no password: they sign in with Google). */
+    public static function registerWithGoogle(array $data, string $googleSub): int
+    {
+        Database::run(
+            'INSERT INTO users (full_name, business_name, email, phone, password_hash, role, google_sub) VALUES (?, ?, ?, ?, ?, "customer", ?)',
+            [$data['full_name'], $data['business_name'] ?? null, $data['email'], $data['phone'], password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT), $googleSub]
+        );
+        return (int) Database::pdo()->lastInsertId();
     }
 
     public static function logout(): void
@@ -110,14 +184,25 @@ final class Auth
         return $user;
     }
 
-    /** Admin pages: must be signed in AND have the admin role. */
+    /** Owner-only pages (Team & access): must be signed in AND have the admin role. */
     public static function requireAdmin(): array
     {
-        $user = self::requireLogin('Please log in with the owner account.');
-        if ($user['role'] !== 'admin') {
+        return self::requirePermission(null);
+    }
+
+    /**
+     * Admin pages: must be signed in as the owner, or as staff with this permission.
+     * The role and permissions are read from the database on every request, so a change
+     * on Team & access takes effect on the person's next click.
+     */
+    public static function requirePermission(?string $permission): array
+    {
+        $user = self::requireLogin('Please log in with your team account.');
+        if (!self::can($permission)) {
             http_response_code(403);
-            flash('error', 'That page is only for the store owner.');
-            redirect('/index.php');
+            $home = self::adminHome();
+            flash('error', $home ? 'Your account does not have access to that page. Ask the owner if you need it.' : 'That page is only for the store team.');
+            redirect($home ?? '/index.php');
         }
         return $user;
     }

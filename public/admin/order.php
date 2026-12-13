@@ -8,7 +8,7 @@
  *  - record cash payment.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('orders');
 
 $id = input_id($_GET, 'id') ?? input_id($_POST, 'id');
 $order = $id ? OrderService::find($id) : null;

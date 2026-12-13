@@ -4,7 +4,7 @@
  * Editing, pack sizes, photos, archiving and deleting are on product-edit.php.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('catalog');
 
 $brands = Catalog::brands();
 $brandIds = array_column($brands, 'id');

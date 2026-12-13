@@ -8,7 +8,7 @@
  *  - Only a product/pack with no orders and no stock can be deleted for good.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('catalog');
 
 $id = input_id($_GET, 'id') ?? input_id($_POST, 'id');
 $product = $id ? Database::one('SELECT p.*, b.name AS brand_name, b.color FROM products p JOIN brands b ON b.id = p.brand_id WHERE p.id = ?', [$id]) : null;

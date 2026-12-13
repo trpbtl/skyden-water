@@ -35,5 +35,11 @@ services:
         sync: false
       - key: DEMO_MODE
         value: "1"           # shows the test logins on the login page; set to 0 for the real store
+      # "Continue with Google": Google Cloud Console > APIs & Services > Credentials > OAuth client ID
+      # (Web application). Authorized redirect URI: https://skyden-water.onrender.com/google-callback.php
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
       - key: PAYSTACK_SECRET_KEY
         sync: false          # sk_test_... while testing

@@ -895,3 +895,31 @@ a.stock-kpi:hover { color: var(--text); }
 details.restock.flash-in { animation: flash-in 1.2s ease; }
 @keyframes flash-in { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 @media (prefers-reduced-motion: reduce) { .meter-fill, .stock-card, .shop-meter { transition: none; } details.restock.flash-in { animation: none; } }
+
+/* ---------- Team & access (admin/team.php) ---------- */
+.access-matrix th[scope="row"] { font-weight: 600; white-space: nowrap; }
+.access-matrix thead th { font-size: .78rem; }
+.tick { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; font-weight: 700; }
+.tick.yes { background: var(--success-soft); color: var(--success); }
+.tick.no { color: var(--muted); }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 1rem; align-items: start; }
+.team-card { display: grid; gap: 1rem; margin: 0; }
+.team-head { display: grid; grid-template-columns: auto 1fr auto; gap: .8rem; align-items: center; }
+.team-head h2, .team-head p { margin: 0; }
+.role-pick { border: 0; padding: 0; margin: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; }
+.role-pick label { display: flex; gap: .4rem; align-items: center; font-weight: 600; }
+.perm-list { border: 0; padding: 0; margin: 0 0 1rem; display: grid; gap: .4rem; }
+.perm-list.is-off { opacity: .45; }
+.perm { display: grid; grid-template-columns: auto 1fr; gap: .6rem; align-items: start; padding: .55rem .7rem; border: 1.5px solid var(--border); cursor: pointer; }
+.perm:has(input:checked) { border-color: var(--text); background: var(--surface-2); }
+.perm input { margin-top: .2rem; }
+.perm > span { display: grid; }
+.preset-row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-bottom: .8rem; }
+.preset-row[hidden] { display: none; }
+.team-remove { border-top: 1px solid var(--border); padding-top: .7rem; }
+
+/* ---------- Continue with Google ---------- */
+.btn-google { display: flex; align-items: center; justify-content: center; gap: .6rem; background: var(--surface); color: var(--text); border-color: var(--text); }
+.btn-google:hover { background: var(--surface-2); color: var(--text); }
+.or-line { display: flex; align-items: center; gap: .8rem; color: var(--muted); font-size: .85rem; margin: 1rem 0; }
+.or-line::before, .or-line::after { content: ""; flex: 1; border-top: 1px solid var(--border); }

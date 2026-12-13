@@ -8,7 +8,7 @@
  * also blocks it (ON DELETE RESTRICT) as a second line of defence.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('catalog');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::check();

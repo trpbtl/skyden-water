@@ -19,7 +19,14 @@ $links = [
     'shops.php'     => 'Shops',
     'riders.php'    => 'Riders',
     'settings.php'  => 'Settings',
+    'team.php'      => 'Team &amp; access',
 ];
+// Staff only see the pages their privileges allow (Auth::ADMIN_PAGES says which privilege each needs).
+$links = array_filter($links, fn ($file) => Auth::can(Auth::ADMIN_PAGES[$file]), ARRAY_FILTER_USE_KEY);
+$canStock = Auth::can('stock');
+if (!$canStock) { $unseenAlerts = 0; }
+$roleLabel = ($admin['role'] ?? '') === 'admin' ? 'Owner' : 'Staff';
+$home = Auth::adminHome() ?? '/admin/index.php';
 // Pages that belong under a menu item.
 $parent = ['order.php' => 'orders.php', 'product-edit.php' => 'products.php'][$page] ?? $page;
 ?>
@@ -42,13 +49,15 @@ $parent = ['order.php' => 'orders.php', 'product-edit.php' => 'products.php'][$p
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="admin-shell">
   <header class="admin-top">
-    <a class="brand admin-top-brand" href="<?= h(url('/admin/index.php')) ?>">
+    <a class="brand admin-top-brand" href="<?= h(url($home)) ?>">
       <?= logo_html(26) ?>
     </a>
     <div class="admin-top-actions">
+      <?php if ($canStock): ?>
       <a class="icon-btn bell-btn" href="<?= h(url('/admin/alerts.php')) ?>" aria-label="Low-stock alerts<?= $unseenAlerts ? ', ' . $unseenAlerts . ' new' : '' ?>" title="Low-stock alerts">
         <span aria-hidden="true">🔔</span><?php if ($unseenAlerts): ?><span class="bell-count" aria-hidden="true"><?= $unseenAlerts ?></span><?php endif; ?>
       </a>
+      <?php endif; ?>
       <div class="theme-switch" role="group" aria-label="Colour theme">
         <?php foreach (['light' => ['☀', 'Light'], 'dark' => ['☾', 'Dark'], 'auto' => ['◐', 'Auto']] as $mode => [$icon, $label]): ?>
           <a href="<?= h(url('/theme.php', ['set' => $mode, 'return' => current_path()])) ?>" data-theme-set="<?= $mode ?>"<?= $theme === $mode ? ' aria-current="true"' : '' ?> title="<?= $mode === 'auto' ? 'Follow my phone or computer setting' : $label . ' mode' ?>">
@@ -59,12 +68,13 @@ $parent = ['order.php' => 'orders.php', 'product-edit.php' => 'products.php'][$p
       <details class="profile-menu">
         <summary aria-label="Account menu">
           <span class="avatar" aria-hidden="true"><?= h($initials) ?></span>
-          <span class="profile-name"><?= h($admin['full_name'] ?? 'Owner') ?><small>Owner</small></span>
+          <span class="profile-name"><?= h($admin['full_name'] ?? 'Owner') ?><small><?= $roleLabel ?></small></span>
         </summary>
         <div class="profile-pop">
           <p class="profile-head"><strong><?= h($admin['full_name'] ?? 'Owner') ?></strong><span class="muted small"><?= h($admin['email'] ?? '') ?></span></p>
-          <a href="<?= h(url('/admin/settings.php')) ?>">Store settings</a>
-          <a href="<?= h(url('/admin/alerts.php')) ?>">Low-stock alerts</a>
+          <?php if (Auth::can('settings')): ?><a href="<?= h(url('/admin/settings.php')) ?>">Store settings</a><?php endif; ?>
+          <?php if ($canStock): ?><a href="<?= h(url('/admin/alerts.php')) ?>">Low-stock alerts</a><?php endif; ?>
+          <?php if (Auth::isAdmin()): ?><a href="<?= h(url('/admin/team.php')) ?>">Team &amp; access</a><?php endif; ?>
           <a href="<?= h(url('/index.php')) ?>">View shop ↗</a>
           <form action="<?= h(url('/logout.php')) ?>" method="post">
             <?= csrf_field() ?>
@@ -76,7 +86,7 @@ $parent = ['order.php' => 'orders.php', 'product-edit.php' => 'products.php'][$p
   </header>
 
   <aside class="admin-side">
-    <a class="brand admin-side-brand" href="<?= h(url('/admin/index.php')) ?>">
+    <a class="brand admin-side-brand" href="<?= h(url($home)) ?>">
       <?= logo_html(26) ?>
     </a>
     <nav class="admin-nav" aria-label="Admin">

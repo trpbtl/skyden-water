@@ -17,7 +17,7 @@ $order = $id ? OrderService::find((int) $id) : null;
 $user = Auth::user();
 $allowed = $order !== null && (
     hash_equals(order_token($no), $token)
-    || ($user && ((int) $order['user_id'] === (int) $user['id'] || $user['role'] === 'admin'))
+    || ($user && ((int) $order['user_id'] === (int) $user['id'] || Auth::can('orders')))
 );
 if (!$allowed) {
     if (!$user) {

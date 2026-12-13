@@ -5,7 +5,7 @@
  * order once, stock is taken, and the confirmation message is written for her.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('orders');
 
 const ROWS = 6;
 $variantOptions = Inventory::variantOptions();

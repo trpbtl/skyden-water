@@ -5,7 +5,7 @@
  * Closing it hides it from checkout and stops its stock from being sold online.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('delivery');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::check();

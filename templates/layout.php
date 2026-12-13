@@ -40,8 +40,8 @@ $navLink = fn (string $file, string $label) => '<a href="' . h(url('/' . $file))
       <?= $navLink('shop.php', 'Shop') ?>
       <?= $navLink('how-it-works.php', 'How it works') ?>
       <?= $navLink('contact.php', 'Shops &amp; contact') ?>
-      <?php if ($user && $user['role'] === 'admin'): ?>
-        <a href="<?= h(url('/admin/index.php')) ?>">Dashboard</a>
+      <?php if ($user && ($teamHome = Auth::adminHome())): ?>
+        <a href="<?= h(url($teamHome)) ?>">Dashboard</a>
       <?php endif; ?>
     </nav>
 

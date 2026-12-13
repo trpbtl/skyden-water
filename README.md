@@ -57,6 +57,7 @@ And the owner gets a dashboard to confirm orders, assign riders, receive stock w
 | Brand row | Every brand sits under the logo for one-tap filtering |
 | Shop and search | Search and filter by brand, bottle size and stock; sort by popularity or price |
 | Live stock | Each pack size shows how many packs each shop has |
+| Accounts | Register with email, or **Continue with Google** (only a WhatsApp number is asked after) |
 | Cart | Works as a guest; you log in or register at checkout |
 | Delivery map | Search an address, use your location or tap the map (Leaflet + OpenStreetMap) |
 | Delivery options | Pickup, own tricycle, Bolt, Yango or Uber, each priced by road distance |
@@ -78,6 +79,7 @@ And the owner gets a dashboard to confirm orders, assign riders, receive stock w
 | Products and brands | Add products, pack sizes, prices, photos and low-stock levels |
 | Shops and riders | Shop addresses and map positions; rider list |
 | Settings | Store name, delivery prices, supplier number and a "busy" switch that tells customers when she will confirm |
+| Team & access | Give staff their own admin login with only the privileges they need (orders, stock, products, shops and riders, settings, sales overview); a "who can do what" table |
 
 ### Stock Logic
 
@@ -237,7 +239,7 @@ skyden-water/
 
 | Table | Description |
 |-------|-------------|
-| **users** | Customer and owner accounts with hashed passwords and roles |
+| **users** | Customer, staff and owner accounts: hashed passwords, role, staff privileges and linked Google account |
 | **login_attempts** | Failed logins, used to block repeated guessing for 15 minutes |
 | **shops** | The three shops, with addresses and map positions |
 | **brands** | Water brands and their colours |
@@ -327,6 +329,7 @@ The live site runs on **Render** (Docker, PHP + Apache) with a free **TiDB Cloud
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS` | from TiDB Connect |
 | `ADMIN_PASSWORD` | the owner's admin password |
 | `PAYSTACK_SECRET_KEY` | Paystack secret key (`sk_test_...` while testing) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Optional: turns on "Continue with Google" (see below) |
 | `DEMO_MODE` | `1` shows the test logins and sample dashboard sales for marking; `0` for the real store |
 
 3. Deploy. On first start the container runs `bin/install.php --if-empty`, which creates the tables, sample products and both test accounts. Later deploys leave the data alone and only add new brands and photos.
@@ -338,6 +341,12 @@ The live site runs on **Render** (Docker, PHP + Apache) with a free **TiDB Cloud
 2. Put the secret key into Render as `PAYSTACK_SECRET_KEY`.
 3. Set the webhook URL to `https://<your-site>.onrender.com/paystack-webhook.php`, so an order is marked paid even if the customer closes the tab before being sent back.
 4. In test mode, use Paystack's test Mobile Money number or card. No real money moves.
+
+### Optional: Continue with Google
+1. console.cloud.google.com → **APIs & Services → OAuth consent screen**: set it up as **External** with the store's name.
+2. **Credentials → Create credentials → OAuth client ID → Web application**.
+3. Under **Authorized redirect URIs** add `https://skyden-water.onrender.com/google-callback.php` (and `http://localhost:8000/google-callback.php` for testing).
+4. Put the client ID and secret into Render as `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. The button appears on the login and register pages once both are set.
 
 ### Optional: automatic WhatsApp messages
 Without setup, every WhatsApp message is a one-tap `wa.me` link. To send them automatically, create a WhatsApp Business app in Meta's developer console and add `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_ID` to Render.
@@ -366,6 +375,7 @@ Without setup, every WhatsApp message is a one-tap `wa.me` link. To send them au
 4. **Receive stock:** **Stock → Receive new stock**, with the shop, quantity and expiry date.
 5. **Restock:** **Alerts** lists low stock by shop; send the restock list to the supplier on WhatsApp.
 6. **Settings:** delivery prices, supplier number and the "busy" switch.
+7. **Team & access:** add a helper by their account email, pick a quick preset (Shop attendant, Stock keeper, Manager) or tick privileges one by one.
 
 ---
 
@@ -408,6 +418,8 @@ Without setup, every WhatsApp message is a one-tap `wa.me` link. To send them au
 - Every POST form has a CSRF token; checkout uses a single-use token so a double click can't place two orders.
 - Input is checked in HTML, in JavaScript and in PHP (`src/classes/Validator.php`). PHP decides, so turning JavaScript off bypasses nothing.
 - Passwords are hashed with `password_hash`; repeated failed logins are blocked for 15 minutes.
+- Google sign-in uses the authorization code flow with a random `state` and `nonce`; the ID token's issuer, audience, expiry and nonce are checked on the server. A Google login only joins an existing account when Google says the email is verified.
+- Every admin page asks for one privilege (`Auth::requirePermission()`), checked against the database on every request, so removing a privilege works on the person's next click. Staff can't open Team & access, nobody can change their own access, and the last owner can't be removed.
 - Session cookies are HttpOnly and SameSite, and the session id changes at login.
 - All output is escaped, and a Content-Security-Policy blocks inline scripts and styles.
 - Paystack payments are verified server-to-server, including the amount, before an order is marked paid.

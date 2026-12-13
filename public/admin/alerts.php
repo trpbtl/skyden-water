@@ -6,7 +6,7 @@
  * Opening this page marks the alerts as seen, which clears the bell in the menu.
  */
 require dirname(__DIR__, 2) . '/src/bootstrap.php';
-Auth::requireAdmin();
+Auth::requirePermission('stock');
 
 Inventory::syncAlerts();
 $alerts = Inventory::alerts();

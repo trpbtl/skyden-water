@@ -14,7 +14,9 @@ CREATE TABLE users (
   email           VARCHAR(120) NOT NULL UNIQUE,
   phone           VARCHAR(15)  NOT NULL,              -- stored as 233XXXXXXXXX
   password_hash   VARCHAR(255) NOT NULL,
-  role            ENUM('customer','admin') NOT NULL DEFAULT 'customer',
+  role            ENUM('customer','admin','staff') NOT NULL DEFAULT 'customer',  -- admin = owner (full access)
+  permissions     VARCHAR(255) NULL,                  -- staff only: comma list, see Auth::PERMISSIONS
+  google_sub      VARCHAR(64)  NULL UNIQUE,           -- Google account id, for "Continue with Google"
   created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
