@@ -29,7 +29,7 @@ final class Analytics
         $start = $today->modify('-' . ($days - 1) . ' days');
         $prevStart = $start->modify('-' . $days . ' days');
 
-        $orders = self::isDemo() ? self::demoOrders(180) : self::realOrders($prevStart);
+        $orders = self::isDemo() ? self::demoOrdersRising() : self::realOrders($prevStart);
         $brands = array_column(Database::all('SELECT name FROM brands ORDER BY id'), 'name');
         $shops = Database::all('SELECT id, name, area FROM shops ORDER BY id');
         $shopName = null;
@@ -155,8 +155,56 @@ final class Analytics
     }
 
     /**
+     * Made-up orders for a store that is growing. Random sales can still dip from one week to the next,
+     * so where an earlier period beats the one after it, its biggest orders are left out until revenue,
+     * orders, average order and packs are up for every shop and every range. Ranges are fixed from the
+     * shortest to the longest: leaving out orders from 7-13 days ago only lowers the 30- and 90-day
+     * "now" figures, and those are fixed afterwards in their own earlier periods.
+     */
+    private static function demoOrdersRising(): array
+    {
+        static $cache = null;
+        if ($cache !== null) {
+            return $cache;
+        }
+        $orders = self::demoOrders(180);
+        $shops = array_column(Database::all('SELECT name FROM shops WHERE is_active = 1 ORDER BY id'), 'name');
+        foreach ($orders as $i => $o) {
+            $orders[$i]['packs'] = array_sum(array_column($o['items'], 'qty'));
+        }
+        $today = new DateTimeImmutable('today');
+        foreach (array_keys(self::RANGES) as $days) {
+            $start = $today->modify('-' . ($days - 1) . ' days')->getTimestamp();
+            $prevStart = $today->modify('-' . (2 * $days - 1) . ' days')->getTimestamp();
+            foreach (array_merge($shops, ['*']) as $shop) {
+                $mine = static fn(array $o) => $shop === '*' || $o['shop'] === $shop;
+                while (true) {
+                    $now = $before = ['revenue' => 0.0, 'orders' => 0, 'packs' => 0];
+                    $biggest = null;
+                    foreach ($orders as $i => $o) {
+                        if ($o['t'] < $prevStart || !$mine($o)) { continue; }
+                        if ($o['t'] >= $start) {
+                            $now['revenue'] += $o['total']; $now['orders']++; $now['packs'] += $o['packs'];
+                        } else {
+                            $before['revenue'] += $o['total']; $before['orders']++; $before['packs'] += $o['packs'];
+                            if ($biggest === null || $o['total'] > $orders[$biggest]['total']) { $biggest = $i; }
+                        }
+                    }
+                    $rising = $before['orders'] === 0 || ($now['orders'] > $before['orders'] && $now['revenue'] > $before['revenue']
+                        && $now['packs'] > $before['packs'] && $now['revenue'] / $now['orders'] > $before['revenue'] / $before['orders']);
+                    if ($rising || $before['orders'] <= 1) {
+                        break;
+                    }
+                    unset($orders[$biggest]);
+                }
+            }
+        }
+        return $cache = array_values($orders);
+    }
+
+    /**
      * Made-up orders for the last $days days: busier on Fridays and Saturdays, quiet on Sundays,
-     * busy mornings and late afternoons, slowly growing, and more Verna and Voltic than the rest.
+     * busy mornings and late afternoons, growing, and more Verna and Voltic than the rest.
      */
     private static function demoOrders(int $days): array
     {
@@ -183,8 +231,9 @@ final class Analytics
         $nowHour = (int) date('G');
         for ($i = $days - 1; $i >= 0; $i--) {
             $day = $today->modify("-$i days");
-            $growth = 1 + (179 - min($i, 179)) / 179 * 0.35;          // about 35% more orders now than 6 months ago
-            $count = (int) round(7 * $growth * $dayFactor[(int) $day->format('N')] + mt_rand(-2, 2));
+            $growth = exp(-0.006 * $i);                                  // orders grow about 4% a week
+            $size = 1 + 0.3 * (179 - min($i, 179)) / 179;               // and orders get a little bigger
+            $count = (int) round(9 * $growth * $dayFactor[(int) $day->format('N')] + mt_rand(-1, 1));
             for ($n = 0; $n < $count; $n++) {
                 $hour = self::pick($hourWeights);
                 if ($i === 0 && $hour > $nowHour) { continue; }        // nothing from later today
@@ -195,7 +244,7 @@ final class Analytics
                 for ($l = 0; $l < $lines; $l++) {
                     $list = $byBrand[self::pick($brandWeights)];
                     $v = $list[mt_rand(0, count($list) - 1)];
-                    $qty = self::pick([1 => 8, 2 => 18, 3 => 16, 4 => 14, 5 => 12, 6 => 9, 8 => 8, 10 => 8, 15 => 4, 20 => 3]);
+                    $qty = (int) max(1, round($size * self::pick([1 => 8, 2 => 18, 3 => 16, 4 => 14, 5 => 12, 6 => 9, 8 => 8, 10 => 8, 15 => 4, 20 => 3])));
                     $line = $qty * (float) $v['price'];
                     $subtotal += $line;
                     $items[] = ['brand' => $v['brand'], 'product' => $v['product'], 'qty' => $qty, 'line' => $line,

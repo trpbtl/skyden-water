@@ -7,4 +7,5 @@ php /var/www/app/bin/install.php --if-empty || echo "Database install skipped (c
 php /var/www/app/bin/migrate.php || echo "Database update skipped."
 php /var/www/app/bin/sync_catalog.php || echo "Brand update skipped."
 php /var/www/app/bin/sync_photos.php || echo "Photo update skipped."
+php /var/www/app/bin/demo_stock.php || echo "Demo stock skipped."
 exec apache2-foreground
