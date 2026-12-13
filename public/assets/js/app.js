@@ -174,7 +174,7 @@
       addToCart(form, submitter);
       return;
     }
-    if (form.method.toLowerCase() === 'post') {
+    if ((form.getAttribute('method') || 'get').toLowerCase() === 'post') {
       form.dataset.submitting = '1';
       // Don't disable the button: a disabled button's name/value would not be sent.
       var btn = submitter || form.querySelector('[type="submit"]');
@@ -197,7 +197,7 @@
   });
   document.addEventListener('focusout', function (e) {
     var el = e.target, form = el.form;
-    if (!form || !form.hasAttribute('data-validate') || !el.name || el.value === '' || form.method.toLowerCase() === 'get') return;
+    if (!form || !form.hasAttribute('data-validate') || !el.name || el.value === '' || (form.getAttribute('method') || 'get').toLowerCase() === 'get') return;
     showError(el, form, checkField(el, form));
   });
 
@@ -213,8 +213,12 @@
     var label = btn.textContent;
     btn.setAttribute('aria-busy', 'true');
     btn.textContent = btn.dataset.loadingText || 'Adding…';
-    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' })
-      .then(function (r) { return r.json(); })
+    // getAttribute, not form.action: the hidden <input name="action"> hides the form's own .action property.
+    fetch(form.getAttribute('action'), { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+      .then(function (r) {
+        if (!r.ok || (r.headers.get('Content-Type') || '').indexOf('application/json') === -1) throw new Error('not json');
+        return r.json();
+      })
       .then(function (data) {
         toast(data.type, data.message);
         var badge = document.querySelector('.cart-count');
