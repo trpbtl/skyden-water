@@ -1,61 +1,282 @@
-# Skyden — online store for a bottled-water business
+# Skyden: Online Water Store
 
-An online store and stock system for a business that sells bottled water packs
-(Verna, Awake, Voltic, Bel Aqua, Sky ...) to retailers from three shops.
+An online store and stock system for Skyden, a bottled-water business that sells packs of Verna, Awake, Voltic, Bel Aqua, Sky, Perla and Slemfit to retailers from three shops. Built for CS442 E-Commerce at Ashesi University.
 
-- **Customers** browse packs with live stock, add to cart as guests, register / log in,
-  choose a shop, pick up or get delivery (own tricycle riders or Bolt / Uber / Yango),
-  and pay with Paystack (Mobile Money / card) or cash on pickup / delivery.
-- **The owner** confirms orders with a ready-made WhatsApp message, assigns riders,
-  types in phone orders, receives stock with expiry dates, and sees low-stock and
-  expiring-stock alerts. A "busy" switch tells customers when she will confirm.
+**Live site:** [https://skyden-water.onrender.com](https://skyden-water.onrender.com)
 
-> The store name can be changed in **Admin → Settings**.
+![Skyden home page](docs/screenshots/home.png)
 
-## Test accounts
+---
 
-| Role | Email | Password |
-|---|---|---|
-| Admin (owner) | `admin@skyden.com` | `Skyden@2026` (or the `ADMIN_PASSWORD` set on Render) |
-| Customer | `ama.demo@gmail.com` | `Customer@2026` |
+## Table of Contents
 
-Admin dashboard: `/admin/index.php` (log in at `/login.php`).
+1. [Overview](#overview)
+2. [Key Features](#key-features)
+3. [System Architecture](#system-architecture)
+4. [Project Structure](#project-structure)
+5. [Technology Stack](#technology-stack)
+6. [Database Schema](#database-schema)
+7. [Installation Guide](#installation-guide)
+8. [Server Deployment](#server-deployment)
+9. [Usage Guide](#usage-guide)
+10. [Pages and Endpoints](#pages-and-endpoints)
+11. [Security](#security)
+12. [Screenshots](#screenshots)
+13. [Contributors](#contributors)
+14. [License](#license)
 
-## Tech stack
+---
 
-| Layer | Used |
-|---|---|
-| Front end | HTML5, CSS3 (variables for dark mode, responsive grid), plain JavaScript |
-| Back end | PHP 8.3 (no framework): classes in `src/classes`, pages in `public/` |
-| Database | MySQL 8 on **Aiven** (MariaDB / XAMPP works locally) |
-| Hosting | **Render** (Docker, PHP + Apache) |
-| Payments | Paystack (GHS, Mobile Money + card) |
-| Messaging | WhatsApp click-to-chat links (free); optional WhatsApp Cloud API |
+## Overview
 
-## Folder layout
+Skyden sells water packs to people who run small shops, kiosks and stalls. The owner keeps stock in three shops and also works a formal job, so the shops are not always staffed.
+
+### Problem Statement
+
+Customers phone the owner, who notes the order on paper or her phone and then types a WhatsApp message back to confirm it. There is no reliable stock record, nothing warns her before a batch of water expires, deliveries are arranged ad hoc between her own tricycle riders and Bolt / Uber / Yango, and customers wait when she is busy at work.
+
+### Solution
+
+Skyden is a web store where retailers can:
+- See live stock for every pack size in each shop
+- Order at any time, as a guest or with an account
+- Choose pickup or delivery, priced by road distance from the shop
+- Pay with Mobile Money or card (Paystack), or cash on pickup / delivery
+- Send the finished order to the owner on WhatsApp in one tap
+
+And the owner gets a dashboard to confirm orders, assign riders, receive stock with expiry dates and see low-stock alerts.
+
+---
+
+## Key Features
+
+### For Customers (Retailers)
+
+| Feature | Description |
+|---------|-------------|
+| Brand row | Every brand sits under the logo for one-tap filtering |
+| Shop and search | Search and filter by brand, bottle size and stock; sort by popularity or price |
+| Live stock | Each pack size shows how many packs each shop has |
+| Cart | Works as a guest; you log in or register at checkout |
+| Delivery map | Search an address, use your location or tap the map (Leaflet + OpenStreetMap) |
+| Delivery options | Pickup, own tricycle, Bolt, Yango or Uber, each priced by road distance |
+| Payments | Paystack (Mobile Money / card) or cash |
+| WhatsApp order | The full order, map pin and tracking link open in WhatsApp, addressed to the owner |
+| Order tracking | Status, driver name, phone, plate and trip link on the order page |
+| Dark mode | Light, dark or follow the device |
+
+### For the Owner (Admin)
+
+| Feature | Description |
+|---------|-------------|
+| Business overview | Revenue, orders, average order and packs sold, with charts by day and by brand |
+| Orders | Filter by status, shop and date; confirm or cancel with a ready-made WhatsApp message |
+| Phone orders | Type in orders that come in by phone |
+| Delivery | Assign a tricycle rider or save the Bolt / Yango / Uber driver's details |
+| Stock | Receive stock per shop with expiry dates; orders take packs from the batch that expires first |
+| Low-stock alerts | Bell count, banner and a restock list sent to the supplier on WhatsApp |
+| Products and brands | Add products, pack sizes, prices, photos and low-stock levels |
+| Shops and riders | Shop addresses and map positions; rider list |
+| Settings | Store name, delivery prices, supplier number and a "busy" switch that tells customers when she will confirm |
+
+### Stock Logic
+
+- **Per shop, per batch:** every delivery of stock is a batch with a quantity and an expiry date.
+- **First to expire, first out:** an order takes packs from the batch that expires soonest.
+- **Expired stock is never sold.**
+- **Alerts close themselves:** when a shop is restocked above the low-stock level, its alert is resolved, so the same shortage never alerts twice.
+
+---
+
+## System Architecture
 
 ```
-public/            the ONLY folder on the web (Apache document root)
-  admin/           owner dashboard pages
-  assets/          css, js, images
-src/               PHP classes and helpers (not reachable from a browser)
-  classes/         Database, Auth, Cart, Catalog, OrderService, Inventory,
-                   Validator, Csrf, Paystack, WhatsApp, Settings, ImageUpload
-templates/         page layouts and partials
-sql/               schema.sql (tables) and seed.sql (sample data)
-bin/install.php    creates tables, sample data and the test accounts
-docker/            Apache config and start-up script for Render
-docs/PROPOSAL.md   proposal, functional requirements, modules
+┌──────────────────────────────────────────────────────────────┐
+│                        CLIENT BROWSER                         │
+│  ┌──────────────┐  ┌──────────────────┐  ┌────────────────┐  │
+│  │  HTML5/CSS3  │  │ Plain JavaScript │  │ Leaflet + OSM  │  │
+│  │  dark mode   │  │ form validation  │  │ delivery map   │  │
+│  └──────────────┘  └──────────────────┘  └────────────────┘  │
+└──────────────────────────────────────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│             PHP 8.3 BACKEND (Apache, Docker on Render)        │
+│  ┌──────────────┐  ┌──────────────────┐  ┌────────────────┐  │
+│  │ public/ pages│  │  src/classes     │  │ Auth, CSRF,    │  │
+│  │ store + admin│  │  Cart, Orders,   │  │ Validator      │  │
+│  │              │  │  Inventory ...   │  │                │  │
+│  └──────────────┘  └──────────────────┘  └────────────────┘  │
+└──────────────────────────────────────────────────────────────┘
+          │                    │                     │
+          ▼                    ▼                     ▼
+┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
+│ MySQL database   │  │ Paystack API     │  │ WhatsApp links / │
+│ (TiDB Cloud)     │  │ + webhook        │  │ Cloud API, OSRM  │
+└──────────────────┘  └──────────────────┘  └──────────────────┘
 ```
 
-## Run it locally (XAMPP)
+---
 
-1. Start MySQL from the XAMPP control panel.
-2. Create the database:
+## Project Structure
+
+```
+skyden-water/
+├── public/                     # The ONLY folder on the web (Apache document root)
+│   ├── index.php               # Home page with the 3D pack scene
+│   ├── shop.php                # Shop with filters
+│   ├── product.php             # Product page with pack sizes and stock per shop
+│   ├── cart.php                # Cart
+│   ├── checkout.php            # Details, shop, delivery map and payment
+│   ├── order.php               # Order status and tracking
+│   ├── account.php             # Customer's orders
+│   ├── login.php, register.php # Accounts
+│   ├── paystack-webhook.php    # Paystack payment notifications
+│   ├── admin/                  # Owner dashboard pages
+│   └── assets/                 # CSS, JavaScript and images
+│
+├── src/                        # Not reachable from a browser
+│   ├── bootstrap.php           # Config, session, security headers
+│   ├── helpers.php             # Escaping, URLs, formatting
+│   └── classes/                # Database, Auth, Cart, Catalog, OrderService,
+│                               # Inventory, Delivery, Paystack, WhatsApp,
+│                               # Analytics, Settings, Validator, Csrf, ImageUpload
+│
+├── templates/                  # Page layouts and partials
+├── sql/
+│   ├── schema.sql              # Tables
+│   ├── seed.sql                # Sample data
+│   └── images/                 # Pack photos loaded into the database
+├── bin/                        # install.php and one-time update scripts
+├── docker/                     # Apache config and start-up script
+├── docs/
+│   ├── PROPOSAL.md             # Proposal, requirements and modules
+│   └── screenshots/            # Screenshots used in this README
+├── Dockerfile                  # PHP 8.3 + Apache image for Render
+├── render.yaml                 # Render blueprint
+└── LICENSE                     # MIT License
+```
+
+---
+
+## Technology Stack
+
+### Frontend
+| Technology | Purpose |
+|------------|---------|
+| HTML5 | Page structure |
+| CSS3 | Responsive layout, CSS variables for dark mode |
+| JavaScript (ES6+) | Form checks, cart, 3D home scene, charts |
+| Leaflet + OpenStreetMap | Delivery map (free, no key) |
+
+### Backend
+| Technology | Purpose |
+|------------|---------|
+| PHP 8.3 (no framework) | Server logic in classes |
+| MySQL 8 (TiDB Cloud) | Database; MariaDB works locally |
+| PDO | Prepared statements |
+| OSRM | Road distance for delivery prices |
+
+### Services
+| Service | Purpose |
+|---------|---------|
+| Render (Docker) | Hosting |
+| Paystack | Mobile Money and card payments in GHS |
+| WhatsApp | Click-to-chat links; optional Cloud API |
+
+### Development Tools
+| Tool | Purpose |
+|------|---------|
+| Git and GitHub | Version control |
+| XAMPP | Local MySQL and PHP |
+| VS Code | Code editor |
+
+---
+
+## Database Schema
+
+### Entity Relationship Diagram
+
+```
+┌──────────────┐      ┌──────────────────┐      ┌──────────────────┐
+│    brands    │      │     products     │      │ product_variants │
+├──────────────┤      ├──────────────────┤      ├──────────────────┤
+│ id (PK)      │◀─────│ brand_id (FK)    │◀─────│ product_id (FK)  │
+│ name         │      │ id (PK)          │      │ id (PK)          │
+│ color        │      │ name             │      │ bottle_ml        │
+└──────────────┘      │ image_id (FK)    │      │ pack_qty, price  │
+                      └──────────────────┘      │ low_stock_thresh.│
+                                                └────────┬─────────┘
+┌──────────────┐      ┌──────────────────┐               │
+│    shops     │      │  stock_batches   │               │
+├──────────────┤      ├──────────────────┤               │
+│ id (PK)      │◀─────│ shop_id (FK)     │               │
+│ name, area   │      │ variant_id (FK)  │───────────────┤
+│ lat, lng     │      │ qty_remaining    │               │
+└──────┬───────┘      │ expiry_date      │               │
+       │              └────────┬─────────┘               │
+       │                       │                         │
+       ▼                       ▼                         ▼
+┌──────────────────┐  ┌──────────────────┐      ┌──────────────────┐
+│      orders      │  │order_stock_moves │      │   order_items    │
+├──────────────────┤  ├──────────────────┤      ├──────────────────┤
+│ id (PK)          │◀─│ order_id (FK)    │      │ order_id (FK)    │
+│ user_id (FK)     │  │ batch_id (FK)    │      │ variant_id (FK)  │
+│ shop_id (FK)     │  │ qty              │      │ unit_price, qty  │
+│ rider_id (FK)    │  └──────────────────┘      └──────────────────┘
+│ delivery_method  │
+│ payment_status   │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
+│ status, total    │  │    users     │  │    riders    │  │ stock_alerts │
+└──────────────────┘  │ id (PK)      │  │ id (PK)      │  │ variant_id   │
+                      │ email, role  │  │ name, phone  │  │ shop_id, qty │
+                      │ password_hash│  └──────────────┘  │ resolved_at  │
+                      └──────────────┘                    └──────────────┘
+```
+
+### Table Descriptions
+
+| Table | Description |
+|-------|-------------|
+| **users** | Customer and owner accounts with hashed passwords and roles |
+| **login_attempts** | Failed logins, used to block repeated guessing for 15 minutes |
+| **shops** | The three shops, with addresses and map positions |
+| **brands** | Water brands and their colours |
+| **products** | One product per brand, with its photo |
+| **product_variants** | Pack sizes (bottle size × bottles per pack), prices and low-stock levels |
+| **stock_batches** | Stock received per shop, with quantity left and expiry date |
+| **cart_items** | Saved carts for logged-in customers |
+| **orders** | Orders with delivery, payment, driver and status details |
+| **order_items** | Items in each order, with the price at the time of ordering |
+| **order_stock_moves** | Which batch each order's packs came from |
+| **stock_alerts** | Low-stock alerts per shop and pack size |
+| **riders** | The owner's tricycle riders |
+| **images** | Product photos stored in the database |
+| **settings** | Store name, delivery prices and other owner settings |
+
+---
+
+## Installation Guide
+
+### Prerequisites
+
+- XAMPP (PHP 8.1+ and MySQL / MariaDB)
+- Git
+- A web browser
+
+### Local Development Setup
+
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/trpbtl/skyden-water.git
+   cd skyden-water
+   ```
+
+2. **Start MySQL** from the XAMPP control panel, then create the database:
    ```powershell
    C:\xampp\mysql\bin\mysql.exe -uroot -e "CREATE DATABASE skyden CHARACTER SET utf8mb4"
    ```
-3. Create `config.local.php` in the project root (it is git-ignored):
+
+3. **Create `config.local.php`** in the project root (it is git-ignored):
    ```php
    <?php
    putenv('APP_ENV=development');
@@ -66,95 +287,210 @@ docs/PROPOSAL.md   proposal, functional requirements, modules
    putenv('APP_SECRET=any-long-random-text');
    // putenv('PAYSTACK_SECRET_KEY=sk_test_...');
    ```
-4. Install the tables and sample data:
+
+4. **Install the tables and sample data**
    ```powershell
    C:\xampp\php\php.exe bin\install.php
    ```
-5. Run the site and open http://localhost:8000
+
+5. **Run the site** and open http://localhost:8000
    ```powershell
    C:\xampp\php\php.exe -S localhost:8000 -t public
    ```
 
-## Put it live: Aiven (database) + Render (website)
+### Test Accounts
 
-### 1. Aiven MySQL
-1. Sign up at aiven.io → **Create service** → **MySQL** → Free plan.
-2. When it is running, open the service **Overview** and note **Host**, **Port**,
-   **User** (`avnadmin`), **Password** and **Database** (`defaultdb`).
-3. Download the **CA certificate** (`ca.pem`) and open it in Notepad; you will paste its text into Render.
+| Role | Email | Password |
+|------|-------|----------|
+| Admin (owner) | `admin@skyden.com` | `Skyden@2026` (or the `ADMIN_PASSWORD` set on Render) |
+| Customer | `ama.demo@gmail.com` | `Customer@2026` |
 
-### 2. GitHub
-Push this folder to a GitHub repository and add the lecturer as a collaborator
-(GitHub → repo → Settings → Collaborators → add `dsampah`).
+The admin dashboard is at `/admin/index.php` (log in at `/login.php`).
 
-### 3. Render
-1. render.com → **New + → Web Service** → connect the GitHub repo. Render finds the `Dockerfile`.
-   (Or **New + → Blueprint** to use `render.yaml`.)
-2. Add these **Environment Variables**:
+---
+
+## Server Deployment
+
+The live site runs on **Render** (Docker, PHP + Apache) with a free **TiDB Cloud** MySQL database. Any MySQL 8 host works, Aiven included (see the notes in `render.yaml`).
+
+### 1. Database (TiDB Cloud)
+1. Sign up at tidbcloud.com and create a free **Starter** cluster.
+2. Click **Connect** and note the host, port (`4000`), user and password.
+
+### 2. Render
+1. render.com → **New + → Blueprint** and pick this repository. Render reads `render.yaml` and the `Dockerfile`.
+2. Fill in the secret values in the Render dashboard:
 
 | Key | Value |
-|---|---|
-| `APP_ENV` | `production` |
-| `APP_SECRET` | any long random text |
+|-----|-------|
 | `APP_URL` | your Render URL, e.g. `https://skyden-water.onrender.com` |
-| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS` | from Aiven |
-| `DB_NAME` | `defaultdb` |
-| `DB_SSL_CA_CONTENT` | the full text of Aiven's `ca.pem` |
-| `ADMIN_PASSWORD` | the admin password you will give the lecturer |
-| `PAYSTACK_SECRET_KEY` | your Paystack **test** secret key (`sk_test_...`) |
-| `DEMO_MODE` | `1` shows the test logins on the login page and fills the dashboard charts with sample sales (for the demo and marking); `0` hides the logins and the charts use real orders |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS` | from TiDB Connect |
+| `ADMIN_PASSWORD` | the owner's admin password |
+| `PAYSTACK_SECRET_KEY` | Paystack secret key (`sk_test_...` while testing) |
+| `DEMO_MODE` | `1` shows the test logins and sample dashboard sales for marking; `0` for the real store |
 
-3. Deploy. On first start the container runs `bin/install.php --if-empty`, which creates
-   the tables, sample products and both test accounts. Later deploys leave the data alone.
+3. Deploy. On first start the container runs `bin/install.php --if-empty`, which creates the tables, sample products and both test accounts. Later deploys leave the data alone and only add new brands and photos.
 
-> Render's free plan sleeps after 15 minutes without visits; the first visit after that takes
-> about a minute to wake up. Open the site a few minutes before a demo or marking.
+> Render's free plan sleeps after 15 minutes without visits, and the first visit after that takes about a minute. Open the site a few minutes before a demo.
 
-### 4. Paystack
-1. paystack.com → sign up → **Settings → API Keys & Webhooks**.
-2. Copy the **Test Secret Key** into Render as `PAYSTACK_SECRET_KEY`.
-3. On the same Paystack page, set the **Test Webhook URL** to `https://<your-site>.onrender.com/paystack-webhook.php`.
-   Paystack then tells the store directly when a payment succeeds, so the order is marked paid even if the
-   customer closes the tab before being sent back. The message is checked against Paystack's signature, and
-   the store still asks Paystack's API for the result before marking anything paid.
-4. In test mode, pay with Paystack's test Mobile Money number or test card shown on their checkout page.
-   No real money moves. Switch to the live key only when the owner's Paystack account is verified.
-
-### Delivery, maps and prices
-- Checkout has a map (Leaflet + OpenStreetMap, free, no key). The customer searches an address, uses
-  their location or taps the map. The server measures the road distance from the chosen shop
-  (public OSRM route server; straight line × 1.3 if it is down) and prices every option.
-- Prices are set in **Admin → Settings**: tricycle base + per km + furthest distance, and for
-  Bolt / Yango / Uber a base fare + per km + your booking fee.
-- Each shop needs its map position (**Admin → Shops → Edit**: latitude and longitude from Google Maps).
-- Bolt, Yango and Uber have no public booking API for small shops, so the owner books the ride in the
-  app (the order page links the pickup and drop-off), then saves the driver's name, phone, plate and
-  trip link. The customer sees them on their order page.
+### 3. Paystack
+1. paystack.com → **Settings → API Keys & Webhooks**.
+2. Put the secret key into Render as `PAYSTACK_SECRET_KEY`.
+3. Set the webhook URL to `https://<your-site>.onrender.com/paystack-webhook.php`, so an order is marked paid even if the customer closes the tab before being sent back.
+4. In test mode, use Paystack's test Mobile Money number or card. No real money moves.
 
 ### Optional: automatic WhatsApp messages
-Without setup, every WhatsApp message is a one-tap `wa.me` link: after ordering, the customer taps
-"Send my order on WhatsApp" and the full order (items, total, map pin, tracking link) opens in WhatsApp,
-addressed to the owner. The owner's confirmations and rider jobs work the same way.
-To send them automatically, create a WhatsApp Business app in Meta's developer console and add
-`WHATSAPP_TOKEN` and `WHATSAPP_PHONE_ID` to Render.
+Without setup, every WhatsApp message is a one-tap `wa.me` link. To send them automatically, create a WhatsApp Business app in Meta's developer console and add `WHATSAPP_TOKEN` and `WHATSAPP_PHONE_ID` to Render.
 
-## Low-stock alerts
+---
 
-- Each pack size has a low-stock level (Admin → Products). When a shop's stock of a pack it carries drops to that level, an alert appears: a 🔔 count on **Alerts** in the admin menu and a banner on every admin page.
-- **Admin → Alerts** lists them by shop. "Send restock list on WhatsApp" opens WhatsApp with the list already typed, addressed to the supplier number in Settings (or to a contact you pick).
-- Opening the Alerts page marks them as seen. An alert closes by itself when that shop is restocked above the level, so the same shortage never alerts twice.
-- With the WhatsApp Cloud API keys set, an order that causes a new alert also sends it to the owner's WhatsApp.
+## Usage Guide
 
-## Security summary
+### For Customers
 
-- Only `public/` is served; `src/`, `templates/`, `sql/`, `bin/` and config are outside the web root.
-  Folder listings are off (`Options -Indexes`).
+1. **Browse:** tap a brand under the logo, or open **Shop** and filter by brand or size.
+2. **Add to cart:** pick a pack size and quantity on the product page.
+3. **Check out:**
+   - Enter your name and WhatsApp number
+   - Pick the shop to buy from (it shows whether that shop has everything in your cart)
+   - Choose pickup or delivery and set the drop-off on the map
+   - Pay with Paystack, or choose cash
+4. **Send on WhatsApp:** tap "Send my order on WhatsApp" so the owner gets it straight away.
+5. **Track:** open **My orders** to see the status and driver details.
+
+### For the Owner
+
+1. **Confirm orders:** open **Orders**, check the order and tap the WhatsApp confirmation.
+2. **Arrange delivery:** assign a rider, or book Bolt / Yango / Uber in the app and save the driver's details.
+3. **Phone orders:** use **Phone order** to type in an order taken by phone.
+4. **Receive stock:** **Stock → Receive new stock**, with the shop, quantity and expiry date.
+5. **Restock:** **Alerts** lists low stock by shop; send the restock list to the supplier on WhatsApp.
+6. **Settings:** delivery prices, supplier number and the "busy" switch.
+
+---
+
+## Pages and Endpoints
+
+### Store
+
+| Page | Method | Description |
+|------|--------|-------------|
+| `index.php` | GET | Home page |
+| `shop.php` | GET | Product list with filters (`q`, `brand`, `size`, `in_stock`, `sort`) |
+| `product.php?id=` | GET | Product page |
+| `cart-action.php` | POST | Add, update or remove cart items |
+| `checkout.php` | GET / POST | Checkout form / place order |
+| `delivery-quote.php` | GET | Road distance and delivery prices for a map pin (JSON) |
+| `order.php?no=` | GET | Order status and tracking |
+| `pay-callback.php` | GET | Return from Paystack; verifies the payment |
+| `pay-retry.php` | POST | Try paying again |
+| `paystack-webhook.php` | POST | Paystack's signed payment notification |
+| `login.php`, `register.php`, `logout.php` | GET / POST | Accounts |
+
+### Admin (`public/admin/`)
+
+| Page | Description |
+|------|-------------|
+| `index.php` | Business overview |
+| `orders.php`, `order.php` | Order list and order detail |
+| `new-order.php` | Phone order |
+| `stock.php` | Stock levels, batches and expiry |
+| `alerts.php` | Low-stock alerts |
+| `products.php`, `product-edit.php`, `brands.php` | Catalogue |
+| `shops.php`, `riders.php`, `settings.php` | Shops, riders and settings |
+
+---
+
+## Security
+
+- Only `public/` is served; `src/`, `templates/`, `sql/`, `bin/` and config are outside the web root, and folder listings are off.
 - All SQL uses prepared statements (PDO, no emulation).
 - Every POST form has a CSRF token; checkout uses a single-use token so a double click can't place two orders.
-- Validation happens three times: HTML attributes, JavaScript (`assets/js/app.js`) and PHP
-  (`src/classes/Validator.php`). PHP is the one that decides, so turning JavaScript off doesn't bypass anything.
+- Input is checked in HTML, in JavaScript and in PHP (`src/classes/Validator.php`). PHP decides, so turning JavaScript off bypasses nothing.
 - Passwords are hashed with `password_hash`; repeated failed logins are blocked for 15 minutes.
-- Registration never logs you in: you are sent to the login page (one way in).
-- Session cookies are HttpOnly + SameSite; the session id changes at login.
-- All output is escaped with `h()`; a Content-Security-Policy blocks inline scripts.
+- Session cookies are HttpOnly and SameSite, and the session id changes at login.
+- All output is escaped, and a Content-Security-Policy blocks inline scripts and styles.
 - Paystack payments are verified server-to-server, including the amount, before an order is marked paid.
+
+---
+
+## Screenshots
+
+### Home Page
+![Home page](docs/screenshots/home.png)
+
+### Home Page (Dark Mode)
+![Home page in dark mode](docs/screenshots/home-dark.png)
+
+### Shop
+![Shop with filters](docs/screenshots/shop.png)
+
+### Product Page
+![Product page with stock per shop](docs/screenshots/product.png)
+
+### Cart
+![Cart](docs/screenshots/cart.png)
+
+### Checkout
+![Checkout with shop and delivery choice](docs/screenshots/checkout.png)
+
+### My Orders
+![Customer's orders](docs/screenshots/account.png)
+
+### Admin: Business Overview
+![Admin dashboard](docs/screenshots/admin-dashboard.png)
+
+### Admin: Orders
+![Admin order list](docs/screenshots/admin-orders.png)
+
+### Admin: Order Detail and Delivery
+![Admin order detail](docs/screenshots/admin-order.png)
+
+### Admin: Stock
+![Stock per shop](docs/screenshots/admin-stock.png)
+
+### Admin: Low-Stock Alerts
+![Low-stock alerts](docs/screenshots/admin-alerts.png)
+
+### Admin: Products
+![Products](docs/screenshots/admin-products.png)
+
+### Phone
+
+| Home | Shop |
+|------|------|
+| ![Home on a phone](docs/screenshots/mobile-home.png) | ![Shop on a phone](docs/screenshots/mobile-shop.png) |
+
+---
+
+## Contributors
+
+| Name | GitHub | Role |
+|------|--------|------|
+| Eyram-Makafui Awoye | [@trpbtl](https://github.com/trpbtl) | Design, development and deployment |
+
+---
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+---
+
+## Acknowledgments
+
+- Ashesi University CS442 E-Commerce course
+- The owner of Skyden, for the business details and feedback
+- Leaflet and OpenStreetMap for the delivery map
+- Paystack for payments
+
+---
+
+## Repository
+
+GitHub: [https://github.com/trpbtl/skyden-water](https://github.com/trpbtl/skyden-water)
+
+---
+
+*Skyden Online Water Store · CS442 E-Commerce*  
+*Ashesi University, 2026*
