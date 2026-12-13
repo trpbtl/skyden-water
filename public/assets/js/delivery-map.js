@@ -1,3 +1,9 @@
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: debugging the checkout map with Claude.
+ * Mine: the map checkout idea, pin drop and how prices show.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 // Checkout delivery map (public/checkout.php). Adapted from the Packe project. All free, no API keys:
 //   map + pins ........ Leaflet with OpenStreetMap map tiles
 //   "Use my location" . the browser's Geolocation

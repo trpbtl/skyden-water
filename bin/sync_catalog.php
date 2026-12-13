@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: debugging help and code review from Claude (Anthropic).
+ * Mine: the feature, how the page works and looks, and the business rules; I tested it in the browser.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Adds the brands in bin/new_brands.php to an existing database, once per CATALOG_VERSION.
  * A brand that already exists (by name) is left alone. No stock is added: a new product shows

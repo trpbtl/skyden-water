@@ -1,4 +1,10 @@
 /*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude.
+ * Mine: how the form should behave.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
+/*
  * Team & access: "Owner" greys out the privilege boxes (owners can do everything),
  * and the quick-pick buttons tick a typical set of privileges.
  */

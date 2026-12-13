@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: finding and preparing the product photos with Claude.
+ * Mine: how photos reach the live site.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Copies updated product photos from sql/images into an existing database, once per
  * PHOTOS_VERSION (bin/photos.php). Runs on every Render start-up; does nothing when up to date.

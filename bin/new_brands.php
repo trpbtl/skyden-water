@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: finding the brand product images with Claude.
+ * Mine: the brands and pack sizes my client sells.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Brands added after the store went live. bin/sync_catalog.php adds each one (brand, product,
  * pack sizes and photo) to a live database once, then never again, so the owner can still edit

@@ -1,3 +1,9 @@
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: the add-to-cart without reload fix was debugged with Claude.
+ * Mine: the cart, form checks and messages.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * app.js — the JavaScript layer. The site works fully without it; this adds:
  *  1. instant form validation with clear messages (the server checks again),

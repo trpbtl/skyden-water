@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude as part of Google sign-in.
+ * Mine: what the page asks for and why; testing.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Finish creating an account after "Continue with Google". Google has already confirmed the
  * person's name and email, so we only ask for what a water order needs: a WhatsApp number

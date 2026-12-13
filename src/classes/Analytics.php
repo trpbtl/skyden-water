@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: the rule that keeps demo trends rising was drafted with Claude; debugging help.
+ * Mine: the dashboard figures and charts the owner needs.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Numbers for the owner's dashboard charts.
  *

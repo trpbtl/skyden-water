@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude from my plan (based on the Google sign-in I built for my Packe project), then debugged together.
+ * Mine: the sign-up flow (Google, then only a WhatsApp number), testing with real and forged sign-ins.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * GoogleAuth
  * "Continue with Google" (OAuth 2.0 / OpenID Connect, authorization code flow).

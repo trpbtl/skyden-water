@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: debugging help and code review from Claude (Anthropic).
+ * Mine: the feature, how the page works and looks, and the business rules; I tested it in the browser.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Checkout: choose the shop, how it is delivered (map + Bolt / Yango / Uber / our tricycle), and payment.
  *  - Must be logged in (the cart is kept through login / registration).

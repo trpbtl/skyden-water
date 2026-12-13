@@ -1,3 +1,9 @@
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: finding the water-pack product images and debugging the 3D pack renders (lighting, shrink-wrap, camera) with Claude.
+ * Mine: the 3D home-page idea (inspired by matchball.today), the scene and its look.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 // Home page hero: shrink-wrapped water packs (Verna, Voltic, Awake, ...) float across the screen in 3D.
 // Built with Three.js from the jsDelivr CDN (no build step). Every pack is made in code:
 //   bottles .... a lathe (a bottle outline spun around its axis), drawn once per pack with InstancedMesh

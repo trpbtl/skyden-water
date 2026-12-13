@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: the interactive stock board was drafted with Claude from my request.
+ * Mine: what the owner needs to see, the filters and the restock flow; testing.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Stock: levels per shop, receive new stock (with expiry date), and the batch
  * list where expired or damaged packs are written off.

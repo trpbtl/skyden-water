@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: debugging the map and road-distance look-ups with Claude.
+ * Mine: the delivery options and pricing rules (tricycle, Bolt, Yango, Uber).
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Delivery
  * How an order reaches the customer, and what it costs.

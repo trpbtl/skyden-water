@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude from my request for staff privileges.
+ * Mine: which privileges exist, the presets for my client's helpers, and the safety rules; testing.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Team & access (owner only): give staff an admin login with only the privileges they need,
  * change those privileges, or take access away.

@@ -1,4 +1,10 @@
 /*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude for the stock board.
+ * Mine: how the filters and restock button should work; testing.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
+/*
  * Admin stock board: live search, filters and sorting for the pack cards, and
  * one-click restocking (fills in the "Receive new stock" form for a pack and shop).
  * The board is drawn by the server (public/admin/stock.php), so it still shows,

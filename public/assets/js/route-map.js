@@ -1,3 +1,9 @@
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: debugging the map with Claude.
+ * Mine: the order-page route map.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 // Small read-only map on the order pages: the shop, the delivery pin and a line between them.
 // Leaflet + OpenStreetMap tiles (free). Without JavaScript the page still shows the address and a Google Maps link.
 (function () {

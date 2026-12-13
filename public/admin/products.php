@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: debugging help and code review from Claude (Anthropic).
+ * Mine: the feature, how the page works and looks, and the business rules; I tested it in the browser.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Products: list with search + brand filter, and the "add product" form.
  * Editing, pack sizes, photos, archiving and deleting are on product-edit.php.

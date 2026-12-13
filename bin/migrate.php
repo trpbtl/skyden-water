@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude.
+ * Mine: the database changes it makes; testing.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Small, safe changes to an existing database's tables (new columns), so the live store
  * gets them without reinstalling. Each step checks first, so running it again does nothing.

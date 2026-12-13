@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude.
+ * Mine: where the button goes and how it looks.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /** "Continue with Google" button for the login and register pages. Expects $return. Hidden until the Google keys are set. */
 if (!GoogleAuth::isEnabled()) { return; }
 ?>

@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude as part of Google sign-in; debugged the redirect address with Claude.
+ * Mine: the flow and testing.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Google sends the person back here after they sign in. This exact address must be listed under
  * "Authorized redirect URIs" in Google Cloud Console (https://<your-site>/google-callback.php).

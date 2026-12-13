@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 25% · done independently by me (Eyram Awoye) about 75%.
+ * AI-assisted: the staff privileges part (PERMISSIONS, requirePermission, loginAs, Google sign-up) was drafted with Claude; the rest is debugging help.
+ * Mine: login rules, roles and which pages each privilege opens.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Auth
  * Registration, sign-in, sign-out and page guards.

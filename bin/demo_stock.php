@@ -1,4 +1,10 @@
 <?php
+/*
+ * AI declaration: AI-assisted about 70% · done independently by me (Eyram Awoye) about 30%.
+ * AI-assisted: drafted with Claude.
+ * Mine: what demo stock and orders the demo needs; checking the results.
+ * Project overall: about 25% AI-assisted, 75% my own work. All ideas and decisions were mine.
+ */
 /**
  * Demo data for the live store, run once per DEMO_STOCK_VERSION (and only when DEMO_MODE=1):
  *  1. restocks every pack size in every shop with a fresh batch, so no shop shows "Out of stock";
