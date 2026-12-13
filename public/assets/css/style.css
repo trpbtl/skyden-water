@@ -821,3 +821,77 @@ img { -webkit-user-drag: none; }
   .fan-card:hover .fan-name, .fan-card:focus-visible .fan-name { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .fan-card, .fan-shop, .fan-name { transition: none; } }
+
+/* ---------- Admin stock board (admin/stock.php + stock.js) ---------- */
+.stock-kpi { font: inherit; text-align: left; color: var(--text); cursor: pointer; text-decoration: none; border-top: 4px solid var(--text); }
+a.stock-kpi:hover { color: var(--text); }
+.stock-kpi.is-low { border-top-color: var(--warning); }
+.stock-kpi.is-out { border-top-color: var(--danger); }
+.stock-kpi.is-expiring { border-top-color: var(--accent); }
+.stock-kpi.is-low .stat-value { color: var(--warning); }
+.stock-kpi.is-out .stat-value { color: var(--danger); }
+.stock-kpi[aria-pressed="true"]:not([data-status-pick="all"]) { outline: 2px solid var(--text); outline-offset: -2px; }
+.stock-kpi:focus-visible { box-shadow: var(--focus); }
+
+.stock-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .75rem 1rem; align-items: center; position: sticky; top: .5rem; z-index: 5; }
+.stock-toolbar[hidden] { display: none; }
+.stock-search input { width: 100%; }
+.stock-selects { display: flex; gap: .5rem; flex-wrap: wrap; }
+.stock-selects select { width: auto; }
+.seg { display: inline-flex; border: 1.5px solid var(--text); }
+.seg button { font: inherit; font-weight: 700; padding: .45rem .9rem; border: 0; background: var(--surface); color: var(--text); cursor: pointer; }
+.seg button + button { border-left: 1.5px solid var(--text); }
+.seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.brand-pills { display: flex; flex-wrap: wrap; gap: .4rem; grid-column: 1 / -1; }
+.brand-pill { font: inherit; font-size: .85rem; font-weight: 600; padding: .3rem .75rem; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; border-radius: 999px; }
+.brand-pill:hover { border-color: var(--text); }
+.brand-pill[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.stock-count { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 760px) { .stock-toolbar { grid-template-columns: 1fr; position: static; } }
+
+.stock-board { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 1rem; }
+.stock-card { display: grid; gap: .9rem; margin: 0; align-content: start; border-left: 4px solid var(--success); transition: transform .15s ease, box-shadow .15s ease; }
+.stock-card[hidden] { display: none; }
+.stock-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, .06); }
+.stock-card.status-low { border-left-color: var(--warning); }
+.stock-card.status-out { border-left-color: var(--danger); background: color-mix(in srgb, var(--danger-soft) 45%, var(--surface)); }
+.stock-card-head { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+.stock-card-head p { margin: 0; }
+.stock-card-title { font-family: var(--font-body); font-size: 1.05rem; font-weight: 700; margin: .1rem 0; letter-spacing: 0; text-transform: none; line-height: 1.25; }
+.brand-dot { display: inline-block; width: .6rem; height: .6rem; margin-right: .35rem; vertical-align: 0; }
+#receive { scroll-margin-top: 5rem; }
+.stock-total { display: grid; justify-items: end; gap: .25rem; text-align: right; }
+.stock-total .stat-value { font-size: 2.4rem; }
+
+.shop-meters { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.shop-meter { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 2.6rem 1.9rem; gap: .6rem; align-items: center; font-size: .875rem; transition: opacity .2s ease; }
+.shop-meter.is-dim { opacity: .3; }
+.shop-meter-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 600; }
+.shop-meter-qty { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.meter { width: 100%; height: 10px; display: block; overflow: visible; }
+.meter-track { fill: var(--surface-2); }
+.meter-fill { fill: var(--accent); transform-box: fill-box; transform-origin: left; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+.will-grow .meter-fill { transform: scaleX(0); }
+.will-grow.is-ready .meter-fill { transform: scaleX(1); }
+.meter-low .meter-fill { fill: var(--warning); }
+.meter-low .shop-meter-qty { color: var(--warning); }
+.meter-none .shop-meter-qty { color: var(--danger); }
+.meter-mark { stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-dasharray: 2 2; }
+.restock-btn { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 1.5px solid var(--border); text-decoration: none; color: var(--text); font-weight: 700; font-size: 1.1rem; line-height: 1; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.restock-btn:hover, .restock-btn:focus-visible { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.meter-low .restock-btn, .meter-none .restock-btn { border-color: currentColor; }
+.meter-low .restock-btn { color: var(--warning); }
+.meter-none .restock-btn { color: var(--danger); }
+.meter-low .restock-btn:hover, .meter-none .restock-btn:hover { color: var(--on-primary); border-color: var(--primary); }
+
+.stock-batches { border-top: 1px solid var(--border); padding-top: .7rem; margin: 0; font-size: .875rem; }
+.stock-batches summary { cursor: pointer; display: flex; justify-content: space-between; gap: .5rem; flex-wrap: wrap; font-weight: 600; }
+.batch-list { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; gap: .35rem; }
+.batch-list li { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: .5rem; align-items: center; }
+.batch-days { font-size: .72rem; font-weight: 700; text-align: center; padding: .15rem .3rem; background: var(--success-soft); color: var(--success); }
+.batch-days.is-soon { background: var(--warning-soft); color: var(--warning); }
+.batch-days.is-expired { background: var(--danger-soft); color: var(--danger); }
+
+details.restock.flash-in { animation: flash-in 1.2s ease; }
+@keyframes flash-in { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .meter-fill, .stock-card, .shop-meter { transition: none; } details.restock.flash-in { animation: none; } }

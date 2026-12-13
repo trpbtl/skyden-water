@@ -12,7 +12,7 @@ final class Inventory
     /** Every active variant with stock in each shop: rows of variant + [shop_id => qty]. */
     public static function levels(): array
     {
-        $variants = Database::all('SELECT v.id, v.bottle_ml, v.pack_qty, v.price, v.low_stock_threshold, p.name AS product_name, b.name AS brand_name
+        $variants = Database::all('SELECT v.id, v.bottle_ml, v.pack_qty, v.price, v.low_stock_threshold, p.name AS product_name, b.id AS brand_id, b.name AS brand_name, b.color AS brand_color
             FROM product_variants v JOIN products p ON p.id = v.product_id JOIN brands b ON b.id = p.brand_id
             WHERE v.is_archived = 0 AND p.is_archived = 0 ORDER BY b.name, p.name, v.bottle_ml');
         $stock = Database::all('SELECT variant_id, shop_id, SUM(qty_remaining) AS qty FROM stock_batches
@@ -114,6 +114,18 @@ final class Inventory
         $lines[] = 'When can you deliver? Thank you.';
         return implode("
 ", $lines);
+    }
+
+    /** Batches that still have packs, soonest to expire first, grouped by variant: [variant_id => rows]. */
+    public static function openBatchesByVariant(): array
+    {
+        $rows = Database::all('SELECT bt.id, bt.variant_id, bt.shop_id, bt.qty_remaining, bt.expiry_date, s.name AS shop_name,
+                DATEDIFF(bt.expiry_date, CURDATE()) AS days_left
+            FROM stock_batches bt JOIN shops s ON s.id = bt.shop_id
+            WHERE bt.qty_remaining > 0 ORDER BY bt.expiry_date, bt.id');
+        $out = [];
+        foreach ($rows as $r) { $out[(int) $r['variant_id']][] = $r; }
+        return $out;
     }
 
     /** Batches with packs left that expire within $days (or already expired). */

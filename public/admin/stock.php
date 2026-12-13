@@ -83,11 +83,17 @@ $batches = $view === 'expiring'
         FROM stock_batches bt JOIN shops s ON s.id = bt.shop_id JOIN product_variants v ON v.id = bt.variant_id JOIN products p ON p.id = v.product_id
         ORDER BY bt.qty_remaining = 0, bt.expiry_date LIMIT 300');
 $old = form_state()['old'];
+// "Restock" links on the stock board: open the form with the pack and shop already chosen.
+$pickVariant = input_id($_GET, 'receive');
+$pickShop = input_id($_GET, 'shop');
+if (!$old && $pickVariant && isset($variantOptions[$pickVariant])) {
+    $old = ['variant_id' => $pickVariant, 'shop_id' => in_array($pickShop, $shopIds) ? $pickShop : ''];
+}
 
 ob_start(); ?>
 <div class="page-head"><h1>Stock</h1><p class="muted">Expired packs are never sold online. Orders take packs from the batch that expires first.</p></div>
 
-<details class="card restock"<?= $old ? ' open' : '' ?>>
+<details class="card restock" id="receive"<?= $old ? ' open' : '' ?>>
   <summary><strong>+ Receive new stock</strong></summary>
   <form method="post" action="<?= h(url('/admin/stock.php')) ?>" data-validate>
     <?= csrf_field() ?><input type="hidden" name="action" value="receive">
@@ -118,23 +124,150 @@ ob_start(); ?>
   <a href="<?= h(url('/admin/stock.php', ['view' => 'expiring'])) ?>"<?= $view === 'expiring' ? ' aria-current="page"' : '' ?>>Expiring / expired</a>
 </nav>
 
-<?php if ($view === 'levels'): ?>
-  <div class="table-wrap">
-    <table class="table">
-      <caption class="visually-hidden">Packs in stock per shop</caption>
-      <thead><tr><th scope="col">Pack</th><?php foreach ($shops as $s): ?><th scope="col" class="num"><?= h($s['name']) ?></th><?php endforeach; ?><th scope="col" class="num">Total</th><th scope="col">Status</th></tr></thead>
-      <tbody>
-      <?php foreach ($levels as $v): ?>
-        <tr>
-          <td><?= h($v['product_name']) ?> <span class="muted small">(<?= h($v['label']) ?>)</span></td>
-          <?php foreach ($shops as $s): ?><td class="num"><?= (int) ($v['by_shop'][$s['id']] ?? 0) ?></td><?php endforeach; ?>
-          <td class="num"><strong><?= $v['total'] ?></strong></td>
-          <td><?= $v['total'] === 0 ? '<span class="badge badge-cancelled">Out</span>' : ($v['total'] <= $v['low_stock_threshold'] ? '<span class="badge badge-pending">Low</span>' : '<span class="badge badge-completed">OK</span>') ?></td>
-        </tr>
-      <?php endforeach; ?>
-      </tbody>
-    </table>
+<?php if ($view === 'levels'):
+  $openBatches = Inventory::openBatchesByVariant();
+  $activeShops = array_values(array_filter($shops, fn ($s) => (int) $s['is_active'] === 1)) ?: $shops;
+  $counts = ['all' => count($levels), 'low' => 0, 'out' => 0];
+  $shelf = 0;
+  $brandsSeen = [];
+  foreach ($levels as &$lv) {
+      $lv['status'] = $lv['total'] === 0 ? 'out' : ($lv['total'] <= (int) $lv['low_stock_threshold'] ? 'low' : 'ok');
+      if ($lv['status'] !== 'ok') { $counts[$lv['status']]++; }
+      $shelf += $lv['total'];
+      $brandsSeen[(int) $lv['brand_id']] = $lv['brand_name'];
+  }
+  unset($lv);
+  $expiringCount = 0;
+  foreach ($openBatches as $list) { foreach ($list as $bt) { if ((int) $bt['days_left'] <= $warnDays) { $expiringCount++; } } }
+  $statusText = ['ok' => 'OK', 'low' => 'Low', 'out' => 'Out'];
+  $statusBadge = ['ok' => 'badge-completed', 'low' => 'badge-pending', 'out' => 'badge-cancelled'];
+  $hex = fn ($c) => preg_match('/^#[0-9a-f]{6}$/i', (string) $c) ? $c : '#888888';
+?>
+  <div class="kpi-grid stock-kpis">
+    <button type="button" class="card kpi stock-kpi" data-status-pick="all" aria-pressed="true">
+      <span class="stat-label">Packs on the shelves</span>
+      <span class="stat-value"><?= number_format($shelf) ?></span>
+      <span class="muted small"><?= $counts['all'] ?> pack sizes across <?= count($activeShops) ?> shops</span>
+    </button>
+    <button type="button" class="card kpi stock-kpi is-low" data-status-pick="low" aria-pressed="false">
+      <span class="stat-label">Running low</span>
+      <span class="stat-value"><?= $counts['low'] ?></span>
+      <span class="muted small">at or below their low-stock level</span>
+    </button>
+    <button type="button" class="card kpi stock-kpi is-out" data-status-pick="out" aria-pressed="false">
+      <span class="stat-label">Out of stock</span>
+      <span class="stat-value"><?= $counts['out'] ?></span>
+      <span class="muted small">no packs in any shop</span>
+    </button>
+    <a class="card kpi stock-kpi is-expiring" href="<?= h(url('/admin/stock.php', ['view' => 'expiring'])) ?>">
+      <span class="stat-label">Expiring soon</span>
+      <span class="stat-value"><?= $expiringCount ?></span>
+      <span class="muted small">batches within <?= $warnDays ?> days or expired →</span>
+    </a>
   </div>
+
+  <div class="card stock-toolbar" data-stock-toolbar hidden>
+    <div class="stock-search">
+      <label class="visually-hidden" for="stock-q">Search packs</label>
+      <input id="stock-q" type="search" placeholder="Search packs, e.g. Verna 1.5L   ( / )" autocomplete="off">
+    </div>
+    <div class="seg" role="group" aria-label="Show">
+      <?php foreach (['all' => 'All', 'low' => 'Low', 'out' => 'Out', 'ok' => 'OK'] as $k => $t): ?>
+        <button type="button" data-status-pick="<?= $k ?>" aria-pressed="<?= $k === 'all' ? 'true' : 'false' ?>"><?= $t ?></button>
+      <?php endforeach; ?>
+    </div>
+    <div class="stock-selects">
+      <label class="visually-hidden" for="stock-shop">Shop</label>
+      <select id="stock-shop"><option value="">All shops</option><?php foreach ($activeShops as $s): ?><option value="<?= (int) $s['id'] ?>"><?= h($s['name']) ?></option><?php endforeach; ?></select>
+      <label class="visually-hidden" for="stock-sort">Sort</label>
+      <select id="stock-sort">
+        <option value="attention">Needs attention first</option>
+        <option value="name">Name A–Z</option>
+        <option value="least">Least stock</option>
+        <option value="most">Most stock</option>
+        <option value="expiry">Expires soonest</option>
+      </select>
+    </div>
+    <div class="brand-pills" role="group" aria-label="Brands">
+      <?php foreach ($brandsSeen as $bid => $bname): ?>
+        <button type="button" class="brand-pill" data-brand-pick="<?= (int) $bid ?>" aria-pressed="false"><?= h($bname) ?></button>
+      <?php endforeach; ?>
+    </div>
+    <p class="muted small stock-count" aria-live="polite" data-stock-count></p>
+  </div>
+
+  <ul class="stock-board" data-stock-board>
+  <?php foreach ($levels as $v):
+      $vid = (int) $v['id'];
+      $thr = (int) $v['low_stock_threshold'];
+      $max = max(1, $thr * 2, ...array_map(fn ($s) => (int) ($v['by_shop'][$s['id']] ?? 0), $activeShops));
+      $vb = $openBatches[$vid] ?? [];
+      $next = $vb[0] ?? null;
+  ?>
+    <li class="stock-card card status-<?= $v['status'] ?>" data-id="<?= $vid ?>" data-brand="<?= (int) $v['brand_id'] ?>" data-status="<?= $v['status'] ?>"
+        data-name="<?= h(strtolower($v['product_name'] . ' ' . $v['label'] . ' ' . $v['brand_name'])) ?>" data-total="<?= $v['total'] ?>"
+        data-expiry="<?= $next ? (int) $next['days_left'] : 99999 ?>"
+        data-shops="<?= h(json_encode(array_map(fn ($s) => (int) ($v['by_shop'][$s['id']] ?? 0), array_column($activeShops, null, 'id')))) ?>">
+      <div class="stock-card-head">
+        <div>
+          <p class="product-brand"><svg class="brand-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="<?= h($hex($v['brand_color'])) ?>"/></svg><?= h($v['brand_name']) ?></p>
+          <h2 class="stock-card-title"><?= h($v['product_name']) ?></h2>
+          <p class="muted small"><?= h($v['label']) ?> · low at <?= $thr ?> packs</p>
+        </div>
+        <div class="stock-total">
+          <span class="stat-value"><?= $v['total'] ?></span>
+          <span class="badge <?= $statusBadge[$v['status']] ?>"><?= $statusText[$v['status']] ?></span>
+        </div>
+      </div>
+
+      <ul class="shop-meters">
+      <?php foreach ($activeShops as $s):
+          $q = (int) ($v['by_shop'][$s['id']] ?? 0);
+          $state = $q === 0 ? 'none' : ($q <= $thr ? 'low' : 'ok');
+          $w = round(min(100, $q / $max * 100), 1);
+          $t = round(min(100, $thr / $max * 100), 1);
+      ?>
+        <li class="shop-meter meter-<?= $state ?>" data-shop="<?= (int) $s['id'] ?>">
+          <span class="shop-meter-name"><?= h($s['name']) ?></span>
+          <svg class="meter" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="<?= h($s['name']) ?>: <?= $q ?> packs, low at <?= $thr ?>">
+            <rect class="meter-track" x="0" y="0" width="100" height="10"/>
+            <rect class="meter-fill" x="0" y="0" width="<?= $w ?>" height="10"/>
+            <line class="meter-mark" x1="<?= $t ?>" x2="<?= $t ?>" y1="0" y2="10"/>
+          </svg>
+          <span class="shop-meter-qty"><?= $q ?></span>
+          <a class="restock-btn" href="<?= h(url('/admin/stock.php', ['receive' => $vid, 'shop' => (int) $s['id']])) ?>#receive"
+             data-receive="<?= $vid ?>" data-receive-shop="<?= (int) $s['id'] ?>" title="Receive <?= h($v['product_name'] . ' (' . $v['label'] . ')') ?> at <?= h($s['name']) ?>">
+            <span aria-hidden="true">+</span><span class="visually-hidden">Receive stock of <?= h($v['product_name'] . ' ' . $v['label']) ?> at <?= h($s['name']) ?></span>
+          </a>
+        </li>
+      <?php endforeach; ?>
+      </ul>
+
+      <?php if ($vb): ?>
+        <details class="stock-batches">
+          <summary>
+            <?php $d = (int) $next['days_left']; ?>
+            <span class="<?= $d < 0 ? 'danger' : ($d <= $warnDays ? 'warning' : 'muted') ?>">Next to expire: <?= (int) $next['qty_remaining'] ?> packs, <?= $d < 0 ? 'expired ' . h(nice_date($next['expiry_date'])) : h(nice_date($next['expiry_date'])) . " ($d days)" ?></span>
+            <span class="muted small"><?= count($vb) ?> batch<?= count($vb) === 1 ? '' : 'es' ?></span>
+          </summary>
+          <ul class="batch-list">
+            <?php foreach ($vb as $bt): $d = (int) $bt['days_left']; ?>
+              <li>
+                <span class="batch-days <?= $d < 0 ? 'is-expired' : ($d <= $warnDays ? 'is-soon' : '') ?>"><?= $d < 0 ? 'Expired' : $d . 'd' ?></span>
+                <span><?= (int) $bt['qty_remaining'] ?> packs · <?= h($bt['shop_name']) ?></span>
+                <span class="muted small">#<?= (int) $bt['id'] ?> · <?= h(nice_date($bt['expiry_date'])) ?></span>
+              </li>
+            <?php endforeach; ?>
+          </ul>
+        </details>
+      <?php else: ?>
+        <p class="stock-batches muted small">No batches on the shelves.</p>
+      <?php endif; ?>
+    </li>
+  <?php endforeach; ?>
+  </ul>
+  <p class="empty card" data-stock-empty hidden>No pack sizes match. <button type="button" class="link-btn" data-stock-reset>Clear filters</button></p>
+  <?php page_asset('js', asset('/assets/js/stock.js')); ?>
 <?php else: ?>
   <?php if (!$batches): ?><p class="empty card">No batches to show.</p><?php else: ?>
   <div class="table-wrap">
