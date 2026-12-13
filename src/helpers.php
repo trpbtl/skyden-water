@@ -31,8 +31,11 @@ function url(string $path = '/', array $query = []): string
 /** Absolute URL (needed for Paystack callbacks and WhatsApp messages). */
 function absolute_url(string $path = '/', array $query = []): string
 {
+    // trim(): a stray space pasted into the APP_URL setting would break
+    // Paystack and Google callback addresses.
     $appUrl = env('APP_URL');
-    if ($appUrl === null) {
+    $appUrl = $appUrl === null ? '' : trim((string) $appUrl);
+    if ($appUrl === '') {
         $appUrl = (is_https() ? 'https://' : 'http://') . ($_SERVER['HTTP_HOST'] ?? 'localhost');
     }
     return rtrim($appUrl, '/') . url($path, $query);

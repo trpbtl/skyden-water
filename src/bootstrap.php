@@ -24,7 +24,9 @@ if (is_file($localConfig)) {
 function env(string $key, ?string $default = null): ?string
 {
     $value = getenv($key);
-    return ($value === false || $value === '') ? $default : $value;
+    // Ignore spaces pasted around a value in the hosting dashboard.
+    $value = $value === false ? '' : trim($value);
+    return $value === '' ? $default : $value;
 }
 
 define('APP_ENV', env('APP_ENV', 'production'));
