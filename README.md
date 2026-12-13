@@ -458,14 +458,17 @@ Without setup, every WhatsApp message is a one-tap `wa.me` link. To send them au
 ### Admin: Order Detail and Delivery
 ![Admin order detail](docs/screenshots/admin-order.png)
 
-### Admin: Stock
-![Stock per shop](docs/screenshots/admin-stock.png)
+### Admin: Stock Board
+![Stock board with per-shop bars and filters](docs/screenshots/admin-stock.png)
 
 ### Admin: Low-Stock Alerts
 ![Low-stock alerts](docs/screenshots/admin-alerts.png)
 
 ### Admin: Products
 ![Products](docs/screenshots/admin-products.png)
+
+### Admin: Team &amp; Access
+![Staff privileges](docs/screenshots/admin-team.png)
 
 ### Phone
 
